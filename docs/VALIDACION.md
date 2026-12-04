@@ -1,6 +1,28 @@
 # Registro de validación de Spoolio
 
-## Estado actual — 19/11/2026
+APK Spoolio 1.0.0 generada en artifacts/Spoolio-1.0.0.apk. Paquete com.guillecantarero.spoolio.connected, versionCode 5 y firma v2 verificados. Firma local en %USERPROFILE%\.android\debug.keystore. Pendiente de prueba física en el Pixel.
+
+## Publicación 1.0.0 — 04/12/2026
+
+- Dependencias instaladas con npm.cmd ci; npm.cmd test: 38 pruebas correctas (8 archivos).
+- npm.cmd run build: correcto; aviso de paquete JavaScript superior a 500 kB.
+- E2E en Edge, modo local y servidor aislado en puerto 5198: 16 pruebas correctas. Supabase simulado en sus recorridos; no se modificaron datos remotos.
+- npm audit: dos dependencias transitivas de desarrollo de @capacitor/cli con avisos: cross-spawn 7.0.6 (crítico) y tar 7.5.23 (alto). Pendiente actualización y validación de herramientas en develop; no se cambiaron dependencias al congelar esta entrega.
+- No se regeneró ni se probó físicamente la APK en esta publicación. La APK 1.0.0 existe localmente según el estado superior. Migración remota y recorrido autenticado real pendientes de confirmación.
+
+## Registro histórico — 19/11/2026
+
+### Preparación 1.0, posterior a la sincronización desde casa
+
+- Compilación web 1.0.0 correcta. Android preparado como versionCode 5; no se ha generado APK.
+- 38 pruebas unitarias correctas en 8 archivos, incluidas caché aislada, caducidad, revocación, almacenamiento lleno, respuestas tardías y cancelación de operaciones pendientes al cerrar sesión.
+- 16 pruebas E2E correctas en Edge, incluyendo apertura diferida del catálogo de 270 perfiles, persistencia del orden, llegada al último perfil, primera consulta remota única, caché visible antes de responder el servidor, fallo de red y limpieza al cerrar sesión.
+- Migración `202611190002_sync.sql` comprobada en PostgreSQL embebido: revisiones sin cambios, respuestas parciales, historial por bobina, permisos, edición del catálogo, rollback ante color inválido y compatibilidad de RPC antiguas. Pendiente aplicación remota.
+- Medición local: mediana inicial 603 ms frente a 46–60 ms después; elementos iniciales bajo main de 35.207 a 1.642. No extrapolar estos tiempos al Pixel ni a la red Supabase. Captura móvil revisada visualmente.
+- Pruebas del monitor (3) y validación de importación de catálogo correctas, sin operaciones remotas.
+- Falta configuración Supabase local, firma original y herramientas Android para compilar la APK conectada. Ver [Rendimiento 1.0](RENDIMIENTO_1_0.md).
+
+### Validación de la entrega anterior
 
 - `npm test`: **31 pruebas correctas en 6 archivos**, incluidas reglas del dominio, NFC, representación y esquema/permisos PostgreSQL embebido.
 - `npm run test:e2e -- --workers=1 --timeout=60000`: **14 recorridos correctos** en Edge, con `VITE_DATA_MODE=local`, `SPOOLIO_TEST_PORT=5198` y `CI=1`. Auth se simula en su recorrido; no se usan contraseñas reales ni se modifica Supabase.

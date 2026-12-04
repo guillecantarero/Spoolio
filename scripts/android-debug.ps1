@@ -9,7 +9,7 @@ try {
         Set-Content -LiteralPath 'android/local.properties' -Value "sdk.dir=$sdkPath" -Encoding ascii
         $env:GRADLE_USER_HOME = Join-Path $projectRoot '.android-tools/gradle-cache'
     }
-    npm run android:sync
+    npm.cmd run android:sync
     if ($LASTEXITCODE -ne 0) { throw 'No se pudo preparar la interfaz Android.' }
     & './android/gradlew.bat' -p android :app:assembleDebug --console=plain --max-workers=1 --no-daemon --no-watch-fs
     if ($LASTEXITCODE -ne 0) { throw 'La compilación Android ha fallado.' }

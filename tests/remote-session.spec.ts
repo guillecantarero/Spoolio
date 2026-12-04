@@ -27,6 +27,7 @@ test('sesión remota: permisos, carga, guardado confirmado y cierre', async ({ p
       return route.fulfill({json:{id:actor,aud:'authenticated',role:'authenticated',email:'juan@example.com',app_metadata:{},user_metadata:{}}});
     }
     if(url.pathname.endsWith('/sp_inventories')) return route.fulfill({json:member?[{id:'10000000-0000-0000-0000-000000000001'}]:[]});
+    if(url.pathname.endsWith('/sp_sync') || url.pathname.endsWith('/sp_command_sync')) return route.fulfill({status:404,json:{code:'PGRST202',message:'Migration not installed'}});
     if(url.pathname.endsWith('/sp_snapshot')) return route.fulfill({json:state});
     if(url.pathname.endsWith('/sp_command')) {
       if(failWrite) return route.fulfill({status:503,json:{message:'Servidor no disponible'}});

@@ -1,5 +1,23 @@
 # Instrucciones para trabajar en Spoolio
 
+## Flujo vigente — 04/12/2026
+
+- Publicar 1.0.0 en main con etiqueta v1.0.0. main conserva entregas finales; develop integra desarrollo; usar feature/*, fix/* y hotfix/* por tarea, nunca por PC. Seguir docs/VERSIONES.md.
+- Las notas de preparación inferiores son históricas: la APK 1.0.0 ya existe localmente; su validación física sigue pendiente. No regenerar APK ni aplicar migraciones para publicar el código.
+
+
+APK Spoolio 1.0.0 generada en artifacts/Spoolio-1.0.0.apk. Paquete com.guillecantarero.spoolio.connected, versionCode 5 y firma v2 verificados. Firma local en %USERPROFILE%\.android\debug.keystore. Pendiente de prueba física en el Pixel.
+
+Spoolio 1.0.0 (compilación 5) usa com.guillecantarero.spoolio.connected para instalarse junto a la APK local 0.2.1. Por decisión del usuario tiene firma independiente e icono de bobina marfil/coral/carbón. La configuración de Supabase, JDK 21 y SDK 36 ya están disponibles en este PC. Conservar la nueva firma para futuras actualizaciones de Connect.
+
+## Decisión vigente — preparación 1.0 (19/11/2026)
+
+- El usuario autoriza optimizar carga, añadir ordenación al catálogo y preparar APK 1.0. Sustituye las prohibiciones de incrementar versión/generar APK de las notas históricas inferiores para esta entrega.
+- Nota histórica de preparación, sustituida por el estado de entrega superior: fuente preparada como 1.0.0 / versionCode 5; en aquel momento no había APK 1.0 generada. En este equipo faltan `.env.local`, firma anterior, JDK 21 y SDK Android. No generar una firma distinta ni una APK demo por omisión. Las referencias inferiores a «este PC» describen el equipo anterior.
+- Migración adicional `supabase/migrations/202611190002_sync.sql`: probada localmente, pendiente de aplicar al Supabase real. No repetir migración inicial, bootstrap ni SQL de reemplazo de catálogo. Mantener compatibles `sp_snapshot`/`sp_command` para clientes anteriores.
+- Catálogo: ordenación persistente y tarjetas diferidas. Remoto: caché por proyecto/cuenta/inventario, revisiones por conjunto, historial por ficha. Los guardados siempre requieren confirmación del servidor; no añadir cola offline. No conservar la caché al cerrar sesión ni ante revocación de acceso.
+- Consultar `docs/RENDIMIENTO_1_0.md` para mediciones, activación y límites reales.
+
 - Antes de implementar o cambiar comportamiento, leer `docs/REQUISITOS.md`.
 - Ese documento distingue requisitos confirmados, propuestas y cuestiones pendientes. No convertir una propuesta en un requisito confirmado sin acuerdo con el usuario.
 - Las nuevas decisiones explícitas del usuario prevalecen sobre la documentación anterior. Actualizar el documento y su registro de cambios para mantenerlos alineados.
@@ -47,3 +65,5 @@
 - `.env.local` contiene la configuración de este PC y no viaja por Git; recrearla en casa con URL y clave pública. La clave de firma debug existente también debe trasladarse de forma privada para actualizar el Pixel sin desinstalar.
 - Cambios web pendientes de APK: Auth/sincronización, cambio de contraseña, avisos flotantes (5 s + cierre manual), material del catálogo más alto, selector de tema sol/luna junto al título de Configuración y reintento NFC solo tras fallo.
 - Para E2E fijar VITE_DATA_MODE=local, SPOOLIO_TEST_PORT libre y CI=1 para no reutilizar un servidor remoto abierto. La prueba remote-session intercepta Supabase; no usa credenciales ni modifica la base real.
+- Al preparar un equipo o después de un pull, instalar las dependencias con `npm.cmd ci` (en Windows) y verificar compilación y pruebas. Consultar el README para requisitos externos; no asumir que Git los instala.
+- Al añadir o actualizar dependencias, versionar juntos `package.json` y `package-lock.json`. Documentar en README cualquier herramienta externa, versión o paso de preparación nuevo; mantener `.env.example` sin secretos si se incorporan variables de entorno. No duplicar la lista de paquetes en un requirements.txt.

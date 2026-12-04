@@ -1,3 +1,4 @@
+import { RemoteCache, type Revisions } from './remoteCache';
 import { createClient } from '@supabase/supabase-js';
 import type { Command, Filament, State } from './domain';
 import type { Repository } from './repository';
@@ -24,22 +25,93 @@ export async function changeAccountPassword(client: Client, current: string, nex
   if (error.code === 'same_password') throw new Error('La nueva contraseña debe ser distinta de la actual.');
   throw new Error('No se pudo cambiar la contraseña. Revisa la contraseña actual y la conexión e inténtalo de nuevo.');
 }
+
 export class SupabaseRepository implements Repository {
-  constructor(private client: Client, readonly inventoryId: string) {}
+  private state: State | null = null;
+  private revisions: Revisions | null = null;
+  private modern = true;
+  private tail: Promise<unknown> = Promise.resolve();
+  private listeners = new Set<() => void>();
+  private historyCache = new Map<string, State['events']>();
+  private disposed = false;
+  status = 'Actualizando…';
+  onDenied?: () => void;
+  constructor(private client: Client, public inventoryId = '', private cache?: RemoteCache) {
+    const cached = cache?.read();
+    if (cached && (!inventoryId || cached.inventoryId === inventoryId)) { this.inventoryId = cached.inventoryId; this.state = cached.state; this.revisions = cached.revisions; this.status = 'Mostrando copia guardada · actualizando…'; }
+  }
+  peek() { return this.state; }
+  subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
+  private emit() { this.listeners.forEach(fn => fn()); }
+  clear() { this.cache?.clear(); this.state = null; this.revisions = null; this.historyCache.clear(); }
+  dispose() { this.disposed = true; this.listeners.clear(); }
+  private serial<T>(work: () => Promise<T>): Promise<T> {
+    const next = this.tail.then(() => { if (this.disposed) throw new Error('La sesión ha cambiado.'); return work(); });
+    this.tail = next.catch(() => {}); return next;
+  }
+  private missing(error: { code?: string } | null) { return error?.code === 'PGRST202' || error?.code === '42883'; }
   private failure(error: { code?: string; message: string }): Error {
+    if (this.disposed) return new Error('La sesión ha cambiado.');
+    if (error.code === '42501' || error.code === 'PGRST301' || error.code === 'PGRST303') { this.clear(); this.onDenied?.(); }
+    this.status = 'No se ha podido actualizar · los datos pueden estar desactualizados'; this.emit();
     if (error.code === '23505') return new Error('Esta etiqueta o identificador ya está registrado.');
     if (error.code === '23503') return new Error('La operación tiene referencias no válidas o datos asociados que deben conservarse.');
     return new Error(error.message || 'No se pudo conectar al inventario.');
   }
-  async read(): Promise<State> {
+  private accept(data: State | ({ inventoryId: string; revisions: Revisions } & Partial<State>), modern: boolean): State {
+    if (this.disposed) throw new Error('La sesión ha cambiado.');
+    const previous = this.state;
+    if (modern) {
+      const update = data as { inventoryId: string; revisions: Revisions } & Partial<State>;
+      if (this.revisions?.inventory !== update.revisions.inventory) this.historyCache.clear();
+      this.inventoryId = update.inventoryId; this.revisions = update.revisions;
+      const changed = !this.state || !!(update.filaments || update.spools || update.users || update.places);
+      if (changed) this.state = { schema: 1, visualDemoInitialized: true, ...this.state, ...update, events: [] } as State;
+    } else { this.state = data as State; this.revisions = null; this.historyCache.clear(); }
+    if (this.cache && (!this.state!.users.some(u => u.id === this.cache!.actor) || !this.state!.places.some(p => p.userId === this.cache!.actor))) {
+      throw this.failure({ code: '42501', message: 'Falta configurar tu usuario o ubicación.' });
+    }
+    if (previous !== this.state) this.cache?.write(this.inventoryId, this.state!, this.revisions);
+    this.status = ''; this.emit();
+    return this.state!;
+  }
+  async read(): Promise<State> { return this.serial(async () => {
+    if (this.modern) {
+      const { data, error } = await this.client.rpc('sp_sync', { p_inventory: this.inventoryId || null, p_known: this.revisions });
+      if (!error) return this.accept(data, true);
+      if (!this.missing(error)) throw this.failure(error);
+      this.modern = false;
+    }
+    if (!this.inventoryId) {
+      const { data, error } = await this.client.from('sp_inventories').select('id').limit(2);
+      if (error) throw this.failure(error);
+      if (data.length !== 1) throw this.failure({ code: '42501', message: 'Tu cuenta debe estar asociada a un inventario. Pide al administrador que revise tu acceso.' });
+      this.inventoryId = data[0].id;
+    }
     const { data, error } = await this.client.rpc('sp_snapshot', { p_inventory: this.inventoryId });
     if (error) throw this.failure(error);
-    return data as State;
-  }
-  async execute(command: Command, _actorId: string, expected?: Filament | null): Promise<State> {
-    // The server derives the actor from the authenticated JWT, never from the caller.
-    const { data, error } = await this.client.rpc('sp_command', { p_inventory: this.inventoryId, p_command: command, p_expected: expected ?? null });
+    return this.accept(data, false);
+  }); }
+  async execute(command: Command, _actorId: string, expected?: Filament | null): Promise<State> { return this.serial(async () => {
+    // Always wait for the server transaction; there is no offline write queue.
+    if (!this.inventoryId) throw new Error('Espera a que se conecte el inventario.');
+    const args = { p_inventory: this.inventoryId, p_command: command, p_expected: expected ?? null };
+    if (this.modern) {
+      const { data, error } = await this.client.rpc('sp_command_sync', { ...args, p_known: this.revisions });
+      if (!error) return this.accept(data, true);
+      if (!this.missing(error)) throw this.failure(error);
+      this.modern = false;
+    }
+    const { data, error } = await this.client.rpc('sp_command', args);
     if (error) throw this.failure(error);
-    return data as State;
-  }
+    return this.accept(data, false);
+  }); }
+  async readHistory(spoolId: string): Promise<State['events']> { return this.serial(async () => {
+    if (!this.modern) return this.state?.events.filter(e => e.spoolId === spoolId) ?? [];
+    const cached = this.historyCache.get(spoolId); if (cached) return cached;
+    const { data, error } = await this.client.rpc('sp_history', { p_inventory: this.inventoryId, p_spool: spoolId });
+    if (error) throw this.failure(error);
+    this.historyCache.set(spoolId, data); return data;
+  }); }
 }
+export function accountCache(actor: string) { return new RemoteCache(url ?? '', actor, localStorage); }

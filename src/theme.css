@@ -313,3 +313,9 @@ header h1{margin:0}
 .save-toast svg{width:20px;height:20px}
 
 .catalog-card .pill{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:6px 12px;font-size:13px;line-height:1.2;font-weight:650;text-align:center;overflow-wrap:anywhere}
+
+/* Mount catalog artwork near the viewport; retain mounted cards and skip offscreen paint. */
+.deferred-card{min-width:0;min-height:390px;content-visibility:auto;contain-intrinsic-size:auto 390px}
+.deferred-card>.catalog-card{height:100%;min-height:390px;box-sizing:border-box}
+.deferred-placeholder{width:100%;min-height:390px;color:var(--muted);background:var(--surface);border:1px solid var(--line)}
+.sync-state{font-size:12px;color:var(--muted);padding:8px 0}

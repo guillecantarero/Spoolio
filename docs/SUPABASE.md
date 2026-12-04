@@ -1,5 +1,13 @@
 # Supabase: despliegue de Spoolio
 
+## Actualización de sincronización para 1.0
+
+Aplicar una sola vez **`supabase/migrations/202611190002_sync.sql`**, después del esquema inicial ya existente. Es una migración adicional transaccional: conserva catálogo, bobinas, usuarios, UID e historial. Añade revisiones, triggers e índices y las RPC `sp_sync`, `sp_command_sync` y `sp_history`; las RPC antiguas siguen disponibles. `sp_apply_command` es interna y no tiene permiso directo para usuarios.
+
+Esta migración está validada en PostgreSQL embebido; **todavía no se ha aplicado al proyecto real**. Hasta entonces la app usa automáticamente las RPC antiguas, con descargas completas. El respaldo solo se activa ante función inexistente, nunca ante falta de permisos o un fallo de guardado. No volver a ejecutar el SQL de reemplazo del catálogo.
+
+Con la migración, el primer `sp_sync` obtiene membresía e inventario en una llamada. Las siguientes peticiones llevan las revisiones conocidas y reciben únicamente los conjuntos modificados. El historial se pide por bobina al abrir su ficha; se vuelve a consultar cuando cambia el inventario. La caché persistente es de lectura, caduca a los siete días y se limpia al cerrar sesión o al detectar acceso revocado. Más detalles en [Rendimiento 1.0](RENDIMIENTO_1_0.md).
+
 Estado al 19/11/2026: usuario confirma esquema inicial y tres cuentas con membresía. Salud remota comprobada; operaciones autenticadas pendientes de validación. Estas instrucciones de creación son para instalaciones nuevas: no repetirlas en el proyecto existente.
 
 ## Proyecto gratuito

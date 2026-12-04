@@ -1,0 +1,13 @@
+# Historial de versiones
+
+## 1.0.0 — 2026-12-04
+
+- Integración de cuentas y repositorio remoto Supabase.
+- Ordenación del catálogo, carga progresiva de tarjetas y caché de lectura por cuenta e inventario.
+- Sincronización por revisiones e historial solicitado al abrir una ficha, con compatibilidad con las RPC anteriores.
+- Identidad Android independiente `com.guillecantarero.spoolio.connected`, versión 1.0.0 y versionCode 5, con icono propio.
+- Organización del repositorio en `main`, `develop` y ramas por tarea; etiqueta de entrega `v1.0.0`.
+
+Pendiente según los registros del proyecto: prueba física de esta APK en Pixel, recorrido autenticado real entre dispositivos y confirmación de aplicación de la migración `202611190002_sync.sql`. La publicación no ejecuta migraciones ni reemplaza datos remotos. APK y firma conservadas fuera de Git.
+
+Validación de publicación: build correcto, 38 pruebas unitarias y 16 E2E correctas. Pendientes de mantenimiento: avisos de npm audit en dependencias de desarrollo de Capacitor (cross-spawn crítico y tar alto), detallados en docs/VALIDACION.md.

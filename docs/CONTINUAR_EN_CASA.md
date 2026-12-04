@@ -1,5 +1,11 @@
 # Continuar Spoolio desde casa — 19/11/2026
 
+APK Spoolio 1.0.0 generada en artifacts/Spoolio-1.0.0.apk. Paquete com.guillecantarero.spoolio.connected, versionCode 5 y firma v2 verificados. Firma local en %USERPROFILE%\.android\debug.keystore. Pendiente de prueba física en el Pixel.
+
+Spoolio 1.0.0 (compilación 5) usa com.guillecantarero.spoolio.connected para instalarse junto a la APK local 0.2.1. Por decisión del usuario tiene firma independiente e icono de bobina marfil/coral/carbón. La configuración de Supabase, JDK 21 y SDK 36 ya están disponibles en este PC. Conservar la nueva firma para futuras actualizaciones de Connect.
+
+**Actualización posterior:** código preparado para 1.0.0 / compilación 5 y generación autorizada por el usuario. Seguir [Rendimiento y preparación 1.0](RENDIMIENTO_1_0.md). Las referencias inferiores a 0.2.1 y a no generar APK describen la entrega anterior. Aquí se confirmó que no están los archivos privados del otro PC; no se ha compilado una APK nueva.
+
 ## Estado guardado
 
 - Última APK: **0.2.1 / versionCode 4**, demostración local. Esta entrega actualiza código/documentación/Git; no crea ni sincroniza una APK nueva.

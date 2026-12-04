@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Spoolio</string>
     <string name="title_activity_main">Spoolio</string>
-    <string name="package_name">com.guillecantarero.spoolio</string>
-    <string name="custom_url_scheme">com.guillecantarero.spoolio</string>
+    <string name="package_name">com.guillecantarero.spoolio.connected</string>
+    <string name="custom_url_scheme">com.guillecantarero.spoolio.connected</string>
 </resources>

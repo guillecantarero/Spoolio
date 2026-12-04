@@ -1,10 +1,18 @@
 # Spoolio
 
+APK Spoolio 1.0.0 generada en artifacts/Spoolio-1.0.0.apk. Paquete com.guillecantarero.spoolio.connected, versionCode 5 y firma v2 verificados. Firma local en %USERPROFILE%\.android\debug.keystore. Pendiente de prueba física en el Pixel.
+
+Spoolio 1.0.0 (compilación 5) usa com.guillecantarero.spoolio.connected para instalarse junto a la APK local 0.2.1. Por decisión del usuario tiene firma independiente e icono de bobina marfil/coral/carbón. La configuración de Supabase, JDK 21 y SDK 36 ya están disponibles en este PC. Conservar la nueva firma para futuras actualizaciones de Connect.
+
 Aplicación Android privada para gestionar el inventario compartido de filamento de impresión 3D de un grupo de amigos.
 
-## Estado — 19/11/2026
+## Estado — 04/12/2026
 
-**Código web listo para continuar desde casa; no se ha generado otra APK.** La última APK es 0.2.1 local. El código actual añade Supabase, cambio de contraseña, notificaciones flotantes, etiqueta de material más grande y selector de tema SVG en la cabecera de Configuración.
+Entrega de código **1.0.0**, identificada por la etiqueta **v1.0.0** en main. Desarrollo posterior en develop y ramas por tarea. Véanse [Flujo de versiones](docs/VERSIONES.md) e [Historial de versiones](CHANGELOG.md).
+
+**Preparación actual: 1.0.0 / compilación Android 5.** Incluye ordenación del catálogo, carga progresiva, caché de lectura y sincronización por revisiones. [Activación, mediciones y pendientes](docs/RENDIMIENTO_1_0.md). La aplicación de la migración de sincronización al servidor real sigue pendiente de confirmación. La APK 1.0 existe localmente; su prueba física sigue pendiente. La entrega 0.2.1 descrita debajo es la última APK anterior.
+
+**Entrega actual 1.0.0 conectada; APK anterior 0.2.1 local conservada como referencia histórica.** El código actual añade Supabase, cambio de contraseña, notificaciones flotantes, etiqueta de material más grande y selector de tema SVG en la cabecera de Configuración.
 
 El proyecto remoto ya responde: `sp_health` devuelve `ok` y las consultas anónimas al inventario se rechazan. El usuario confirmó haber creado las cuentas de Guillermo, Juan y Óscar y aplicado sus accesos. Falta verificar con sus sesiones reales el recorrido compartido y el cambio de contraseña. La última consulta de Auth seguía permitiendo nuevos registros: revisar ese ajuste.
 
@@ -12,7 +20,7 @@ El usuario confirma que el catálogo real ya está cargado en Supabase: **270 pe
 
 Para seguir: **[Continuar desde casa](docs/CONTINUAR_EN_CASA.md)**. `.env.local`, APK y firma Android no se suben a Git.
 
-### Última APK conservada
+### APK anterior — referencia histórica
 
 Entrega de pruebas **0.2.1**, Android `versionCode 4` (17/11/2026). APK en `artifacts/Spoolio-0.2.1-debug.apk` (también `artifacts/Spoolio-debug.apk`), excluida de Git. Compilación Android y firma verificadas; 29 pruebas unitarias y 11 E2E correctas. Pendiente de probar esta entrega físicamente en Pixel.
 
@@ -22,27 +30,38 @@ La APK 0.2.1 es una versión funcional de demostración local. Incluye las cinco
 
 ## Ejecutar
 
-Con Node.js 22 o superior (requerido por Capacitor 8):
+
+Requisitos locales: Git, Node.js 22.12+ con npm (Capacitor 8 requiere Node 22+) y Microsoft Edge para las pruebas de interfaz. En este equipo están instalados Node 22.21.0 y npm 10.9.4.
+
+Las dependencias se declaran en `package.json` y sus versiones exactas se guardan en `package-lock.json`: son el equivalente de un archivo de requisitos en este proyecto. Ambos deben estar en Git. `npm ci` instala lo fijado en el lockfile, incluidas las herramientas de desarrollo.
 
 ```powershell
 cd Spoolio
-npm ci
-npm run dev
+npm.cmd ci
+npm.cmd run dev
 ```
 
 Abrir la dirección local mostrada por Vite, normalmente `http://127.0.0.1:5173`. Mantener esa terminal abierta. Usar siempre el mismo origen: `localhost` y `127.0.0.1` tienen almacenamientos separados. Esta vista permite desarrollar la interfaz de la futura app Android; la lectura NFC requiere instalar la APK Android.
 
 ```powershell
-npm run build
-npm test
+npm.cmd run build
+npm.cmd test
 $env:VITE_DATA_MODE='local'
 $env:SPOOLIO_TEST_PORT='5198'
 $env:CI='1'
-npm run test:e2e -- --workers=1 --timeout=60000
+npm.cmd run test:e2e -- --workers=1 --timeout=60000
 Remove-Item Env:VITE_DATA_MODE, Env:SPOOLIO_TEST_PORT, Env:CI
 ```
 
 Las pruebas de interfaz fuerzan modo local; el recorrido de Auth intercepta su propio servidor simulado. No usan cuentas ni datos reales. Usan Microsoft Edge instalado en Windows, y levantan el servidor local automáticamente. Compilación en `dist/`.
+
+Los ejemplos usan `npm.cmd` para funcionar también cuando PowerShell bloquea `npm.ps1`; no es necesario cambiar la política de ejecución. En macOS/Linux usa `npm`. La demostración local no necesita `.env` ni servicios externos. El modo Supabase requiere `.env.local` según docs/CONTINUAR_EN_CASA.md. Para compilar una APK, consultar los requisitos Android más abajo.
+
+### Al añadir dependencias o requisitos
+
+- Instalar paquetes con `npm.cmd install <paquete>` (o `npm.cmd install -D <paquete>` para herramientas de desarrollo) y guardar juntos `package.json` y `package-lock.json` en el commit.
+- Documentar aquí cualquier nueva herramienta externa, versión requerida y paso de instalación. Si se incorporan variables de entorno, añadir `.env.example` sin secretos y explicar cómo configurarlas.
+- Verificar compilación y pruebas antes de compartir el cambio. No subir `node_modules/` ni `dist/`.
 
 ## Probar el recorrido de demostración local
 
@@ -78,6 +97,21 @@ Las herramientas se eligieron consultando la [guía oficial de Vite](https://vit
 
 Abrir `Spoolio.code-workspace` con Visual Studio Code mediante **Archivo → Abrir área de trabajo desde archivo**.
 
+### Vista móvil dentro de VS Code
+
+El proyecto recomienda [Mobile Preview](https://marketplace.visualstudio.com/items?itemName=lirobi.phone-preview) mediante `.vscode/extensions.json`. En cada equipo, instalarla desde Extensiones → buscar `@recommended`, o ejecutar:
+
+```powershell
+code.cmd --install-extension lirobi.phone-preview
+```
+
+1. Desde la carpeta Spoolio, ejecutar `npm.cmd run dev` y mantener la terminal abierta.
+2. Pulsar `Ctrl+Shift+P` y ejecutar **Mobile Preview: Show**.
+3. Si no detecta el servidor, introducir `http://127.0.0.1:5173` en la barra del panel (o el puerto mostrado por Vite).
+4. Elegir un dispositivo disponible y colocar el panel junto al código. Los cambios se actualizan al guardar.
+
+La versión gratuita incluye tamaños de iPhone; los modelos Android requieren Pro según la ficha actual de la extensión. La vista sirve para revisar la interfaz web adaptable; no ejecuta APK ni prueba NFC. La recomendación en Git no instala automáticamente la extensión en otros equipos. Los datos de esta vista pueden estar separados de los del navegador habitual.
+
 ## Documentación
 
 - [Requisitos y decisiones](docs/REQUISITOS.md): fuente de referencia para desarrollar y ampliar el alcance.
@@ -98,14 +132,21 @@ Además de la documentación, el proyecto contiene `src/`, `tests/`, la configur
 
 ## Trabajar desde dos equipos con Git
 
+Seguir [Versiones y ramas](docs/VERSIONES.md): main para entregas, develop para integración y feature/fix para cada tarea. Los comandos genéricos siguientes se ejecutan en la rama de tarea, no directamente sobre main.
+
 Clona el repositorio de GitHub en el otro equipo y abre `Spoolio.code-workspace`.
-Instala las dependencias con `npm ci` y ejecuta `npm run dev`.
+Instala las dependencias con `npm.cmd ci` y ejecuta `npm.cmd run dev`.
 
 Antes de empezar una sesión, con los cambios anteriores guardados:
 
 ```powershell
 git pull --ff-only
+npm.cmd ci
+npm.cmd run build
+npm.cmd test
 ```
+
+Ejecuta cada comando solo si el anterior termina correctamente. Detén el servidor de desarrollo antes de actualizar. Tras esta comprobación, arranca con `npm.cmd run dev`; usa `npm.cmd run test:e2e` para verificar también la interfaz. Git no instala dependencias al hacer `pull`: `npm.cmd ci` reconstruye `node_modules/` según el lockfile y permite recoger las nuevas dependencias sin actualizar sus versiones por tu cuenta. Revisa también los cambios de este README por si hay nuevos requisitos externos.
 
 Al terminar:
 

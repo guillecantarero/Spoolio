@@ -1,8 +1,8 @@
 # Spoolio — Requisitos y decisiones
 
-Estado: demostración local Android con NFC confirmado en Pixel en una versión anterior; entrega 0.2.1 preparada para nueva validación física. Integración Supabase implementada; esquema y cuentas confirmados por el usuario, salud remota comprobada y operaciones autenticadas pendientes de validación.
+Estado: entrega 1.0.0 conectada, con APK local generada; NFC confirmado en Pixel en una versión anterior y validación física de 1.0.0 pendiente. Integración Supabase implementada; esquema y cuentas confirmados por el usuario, salud remota comprobada y operaciones autenticadas pendientes de validación.
 
-Última actualización: 19 de noviembre de 2026.
+Última actualización: 4 de diciembre de 2026.
 
 Este documento recoge las decisiones del usuario y los requisitos del documento inicial que siguen vigentes. Las aclaraciones posteriores prevalecen sobre el texto inicial. Se actualizará conforme se acuerden nuevos requisitos; las cuestiones pendientes no son decisiones cerradas.
 
@@ -82,6 +82,14 @@ Este documento recoge las decisiones del usuario y los requisitos del documento 
 - **ORD-01.** Inventario y Mis bobinas incluyen un desplegable directo «Ordenar» (sin panel intermedio): nombre A–Z/Z–A, marca, material, ubicación, menor cantidad y más recientes. La opción Ubicación solo se ofrece en Inventario; en Mis bobinas se usa Nombre si estaba seleccionada Ubicación. Guardar la preferencia local. Mantener siempre contiguas las unidades del mismo perfil del catálogo (también montadas/refill). Ordenar grupos completos: menor cantidad por su unidad menos llena, recientes por su alta más reciente y ubicación por su primera ubicación alfabética; luego ordenar unidades dentro del grupo. Los filtros se aplican antes de agrupar.
 
 ## 4. Catálogo de filamentos
+
+- **REL-02.** La entrega 1.0 se instala como segunda app con identidad y firma independientes. Icono inspirado en la bobina SVG con pocos colores. Sustituye la exigencia de firma anterior de REL-01 para esta entrega.
+
+- **ORD-02.** Catálogo incluye selector directo de orden por nombre A–Z/Z–A, fabricante, material y variante. Guardar su preferencia independientemente del orden de bobinas. Aplicar búsqueda y filtros antes de ordenar; nombres según idioma seleccionado, con desempate estable.
+- **PERF-01.** Cargar las tarjetas del catálogo progresivamente al acercarse a la zona visible, sin cambiar los SVG aprobados. Reutilizar cálculos de filtros, cantidades y ordenación.
+- **PERF-02.** Mostrar la última copia local de los datos remotos mientras se actualiza, separada por proyecto, cuenta e inventario. Eliminarla al cerrar sesión o recibir denegación de acceso; indicar datos posiblemente desactualizados si falla la actualización. No habilitar escrituras offline.
+- **PERF-03.** Sincronizar por revisiones independientes de catálogo, inventario y personas/ubicaciones. Conservar comprobación periódica y al recuperar el foco, sin volver a descargar conjuntos sin cambios. Primera consulta resuelve inventario y datos juntos. Historial solicitado al abrir una ficha, excluido de la carga inicial y la caché persistente.
+- **REL-01.** Preparar versión 1.0.0 / compilación Android 5 con estas mejoras. Generar APK conectada cuando estén disponibles configuración remota, herramientas Android y firma compatible con la instalación anterior; distinguir preparación de código de APK realmente compilada/probada.
 
 - **IDI-01.** Cada perfil tiene un nombre español (`name`) y un nombre inglés (`nameEn`). Español es el idioma de visualización predeterminado; Configuración permite elegir inglés. La preferencia se guarda por dispositivo en esta demo. La interfaz sigue en español.
 - **IDI-02.** Buscar siempre en ambos nombres, además de marca, material y colores, sin depender del idioma visible y sin distinguir mayúsculas o acentos. No traducir automáticamente nombres personalizados. Si falta traducción, mostrar el nombre disponible.
@@ -198,6 +206,9 @@ Las relaciones entre entidades deben pertenecer al mismo inventario. Aplicar est
 
 ## 9. Tecnología, entregables y validación
 
+- **REL-03.** Publicar 1.0.0 en main con etiqueta v1.0.0. Reservar main para versiones finales y develop para integración y pruebas; crear ramas por funcionalidad o corrección, compartidas entre equipos. Procedimiento en docs/VERSIONES.md.
+
+
 - **TEC-01.** React, TypeScript y Vite con Capacitor 8 para Android. Complemento local SpoolioNfc limitado a UID mediante Reader Mode de Android, sin leer memoria ni escribir.
 - **TEC-02.** Mantener migraciones SQL versionadas, políticas RLS y funciones transaccionales necesarias.
 - **TEC-03.** Proporcionar variables de entorno de ejemplo sin secretos e instrucciones de configuración, ejecución y compilación Android.
@@ -206,6 +217,7 @@ Las relaciones entre entidades deben pertenecer al mismo inventario. Aplicar est
 - **TEC-06.** Documentar la exportación de datos para facilitar copias y futura migración.
 - **TEC-07.** El Pixel está disponible, pero no puede conectarse por USB al ordenador actual. Las pruebas físicas podrán realizarse desde el ordenador de casa. No se ha confirmado la instalación de Android Studio ni la posibilidad de instalar herramientas aquí.
 - **TEC-08.** Proyecto Supabase comunicado el 19/11/2026; URL/clave pública configuradas localmente y esquema inicial confirmado por el usuario; pendiente validación de operaciones autenticadas.
+- **TEC-ENV-01.** Mantener reproducible la preparación entre equipos: dependencias y versiones en `package.json` y `package-lock.json`, requisitos externos e instrucciones tras cada pull en README, y obligación de mantenerlos al día en AGENTS.md. Identificador local antes denominado TEC-09, renombrado al integrar el repositorio para evitar colisión con el requisito de generación de APK.
 
 ## 10. Recorrido de implementación propuesto
 
@@ -249,8 +261,11 @@ El recorrido local está implementado. El 19/11/2026 el usuario autoriza conecta
 
 ## 13. Registro de cambios
 
+2026-12-04: Acordado flujo de versiones main/develop y ramas por tarea; publicación 1.0.0 con etiqueta v1.0.0 (REL-03).
+
 | Fecha | Cambio |
 | --- | --- |
+| 2026-11-19 | Autorizadas ordenación del catálogo y mejoras de carga/caché/sincronización (ORD-02, PERF-01/03); preparación de APK 1.0 (REL-01). |
 | 2026-11-19 | Catálogo oficial preparado (270 perfiles / 292 colores, 17 pendientes), reemplazo de datos de prueba autorizado; carga remota confirmada por el usuario. Cambio de contraseña y tema SVG en Configuración. Guardar/subir Git para continuar en casa; nueva APK solo bajo petición posterior. |
 | 2026-11-19 | Autorizados Supabase gratuito, cuentas reales e inventario compartido; monitor de solo lectura en otro mini PC, sin garantía de evitar pausas. |
 | 2026-11-18 | Avisos de éxito flotantes con cierre automático a los 5 segundos y × manual. Cambio web pendiente de APK. |
@@ -282,6 +297,7 @@ El recorrido local está implementado. El 19/11/2026 el usuario autoriza conecta
 | 2026-11-17 | Se autoriza una APK Android para probar alta y consulta por NFC en Pixel sin USB. Persistencia local, dos etiquetas opcionales, vinculación a unidades existentes y protección de UID duplicados, incluidas retiradas. |
 | 2026-11-17 | Botón de alta del catálogo con hélice y símbolo + en lugar de texto. |
 | 2026-11-17 | El catálogo usa el SVG helicoidal aportado, con colores y translucidez del perfil. |
+| 2026-11-16 | Se acuerda documentar y mantener las dependencias y la preparación de cada equipo después de un pull (TEC-ENV-01). |
 | 2026-11-16 | SVG aprobado para bobinas y refills, translucidez, vistas cuadrícula/lista y lote visual temporal con limpieza segura. |
 | 2026-11-16 | Se eliminan lemas y subtítulos decorativos, se reducen radios y se ajustan acentos a la referencia visual. |
 | 2026-11-16 | Base neutra, acentos distintos por sección y botón de escaneo con contraste inverso al tema. |

@@ -2,7 +2,14 @@ import { migrateFilamentNames } from './filamentNames';
 import { applyCommand, emptyState, type Command, type Filament, type State } from './domain';
 
 const KEY = 'spoolio.demo.v1';
-export interface Repository { read(): State | Promise<State>; execute(command: Command, actorId: string, expected?: Filament | null): Promise<State> }
+export interface Repository {
+  read(): State | Promise<State>;
+  execute(command: Command, actorId: string, expected?: Filament | null): Promise<State>;
+  readHistory?(spoolId: string): Promise<State['events']>;
+  peek?(): State | null;
+  subscribe?(listener: () => void): () => void;
+  status?: string;
+}
 export class LocalDemoRepository implements Repository {
   constructor(private storage: Pick<Storage, 'getItem' | 'setItem'>) {}
   read(): State {
