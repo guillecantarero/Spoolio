@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { applyCommand, emptyState, type Command } from '../src/domain';
+import { applyCommand, emptyState, type Command, type Filament } from '../src/domain';
 
 test('sesión remota: permisos, carga, guardado confirmado y cierre', async ({ page }) => {
   const actor='20000000-0000-0000-0000-000000000001';
@@ -29,6 +29,13 @@ test('sesión remota: permisos, carga, guardado confirmado y cierre', async ({ p
     if(url.pathname.endsWith('/sp_inventories')) return route.fulfill({json:member?[{id:'10000000-0000-0000-0000-000000000001'}]:[]});
     if(url.pathname.endsWith('/sp_sync') || url.pathname.endsWith('/sp_command_sync')) return route.fulfill({status:404,json:{code:'PGRST202',message:'Migration not installed'}});
     if(url.pathname.endsWith('/sp_snapshot')) return route.fulfill({json:state});
+    if(url.pathname.endsWith('/sp_brand_read')) return route.fulfill({json:{brands:['Bambu Lab','Winkle'],canManage:false}});
+    if(url.pathname.endsWith('/sp_save_filament_finish')) {
+      if(failWrite) return route.fulfill({status:503,json:{message:'Servidor no disponible'}});
+      const {p_filament}=route.request().postDataJSON() as {p_filament:Filament};
+      state=applyCommand(state,{type:'saveFilament',filament:p_filament},actor) as typeof state;
+      return route.fulfill({json:state});
+    }
     if(url.pathname.endsWith('/sp_command')) {
       if(failWrite) return route.fulfill({status:503,json:{message:'Servidor no disponible'}});
       const {p_command}=route.request().postDataJSON() as {p_command:Command};
@@ -49,9 +56,9 @@ test('sesión remota: permisos, carga, guardado confirmado y cierre', async ({ p
   await expect(page.locator('.spool-card')).toHaveCount(0);
   await page.getByRole('navigation').getByRole('button',{name:'Catálogo',exact:true}).click();
   await page.getByRole('button',{name:'Añadir filamento',exact:true}).click();
-  await page.getByLabel('Marca',{exact:true}).fill('Prueba');
-  await page.getByLabel('Material',{exact:true}).fill('PLA');
-  await page.getByLabel('Nombre en español').fill('Azul remoto');
+  await page.locator('select[name="brand"]').selectOption('Bambu Lab');
+  await page.locator('input[name="material"]').fill('PLA');
+  await page.locator('input[name="name"]').fill('Azul remoto');
   failWrite=true;
   await page.getByRole('button',{name:'Guardar filamento'}).click();
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -63,7 +70,7 @@ test('sesión remota: permisos, carga, guardado confirmado y cierre', async ({ p
   await expect(page.getByRole('heading',{name:'Azul remoto'})).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading',{name:'Inventario',exact:true})).toBeVisible();
-  await page.getByRole('navigation').getByRole('button',{name:'Configuración'}).click();
+  await page.getByRole('button',{name:'Configuración',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Datos locales'})).toHaveCount(0);
   await page.getByLabel('Contraseña actual',{exact:true}).fill('wrong-password');
   await page.getByLabel('Nueva contraseña',{exact:true}).fill('new-password-only');

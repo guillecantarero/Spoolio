@@ -27,6 +27,6 @@ export function DeviceSettings() {
       {info?.supported && !info.enabled && <p className="fine">Actívalo en los ajustes del teléfono. El estado se actualizará al volver.</p>}
       {android && <button onClick={() => setRefresh(n => n + 1)}>Actualizar estado</button>}
     </section>
-    <section className="panel"><h2>Versión de la app</h2><p>{android ? info ? `Spoolio ${info.version} · Compilación ${info.build}` : error ? 'Versión no disponible' : 'Consultando…' : `Spoolio ${packageInfo.version} · Web de desarrollo`}</p></section>
+    <section className="panel"><h2>Versión de la app</h2><p>{android ? info ? `Spoolio ${info.version}` : error ? 'Versión no disponible' : 'Consultando…' : `Spoolio ${packageInfo.version} · Web de desarrollo`}</p></section>
   </>;
 }

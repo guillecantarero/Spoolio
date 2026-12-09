@@ -1,10 +1,30 @@
 import { describe, expect, it, vi } from 'vitest';
-import { applyCommand, emptyState, type State } from './domain';
+import { applyCommand, amounts, emptyState, findSpoolByUid, type State } from './domain';
 import { demoState } from './demo';
 import { LocalDemoRepository } from './repository';
 
 function withSpool(): State { return applyCommand(demoState(), { type: 'createSpool', filamentId: 'demo-forest', locationId: 'me', mounted: true, amount: '≤100 %' }, 'me'); }
 describe('Inventario e historial', () => {
+  it('guarda un acabado y su color para toda la familia', () => {
+    const base = demoState().filaments[0];
+    const first = applyCommand(emptyState(), { type: 'saveFilament', filament: { ...base, finishes: ['marble'], finishColor: '#123456' } }, 'me');
+    const second = applyCommand(first, { type: 'saveFilament', filament: { ...base, id: crypto.randomUUID(), name: 'Otro color', finishes: ['marble'], finishColor: '#123456' } }, 'me');
+    const changed = applyCommand(second, { type: 'saveFilament', filament: { ...second.filaments[0], finishes: ['sparkle'], finishColor: '#C0C0C0' } }, 'me');
+    expect(changed.filaments.map(f => [f.finishes, f.finishColor])).toEqual([[['sparkle'], '#C0C0C0'], [['sparkle'], '#C0C0C0']]);
+    expect(() => applyCommand(first, { type: 'saveFilament', filament: { ...base, finishes: ['cf', 'gf'] } }, 'me')).toThrow('solo acabado');
+  });
+  it('retira una etiqueta, deja el historial y permite reutilizarla', () => {
+    const first = applyCommand(demoState(), { type: 'createSpool', filamentId: 'demo-forest', locationId: 'me', mounted: true, amount: amounts[0], nfcUids: ['04AB0021'] }, 'me');
+    const spool = first.spools[0];
+    const removed = applyCommand(first, { type: 'unlinkNfc', id: spool.id, version: spool.version, uid: '04:AB:00:21' }, 'juan');
+    expect(removed.spools[0].nfcUids).toEqual([]);
+    expect(removed.spools[0].version).toBe(spool.version + 1);
+    expect(removed.events.at(-1)).toMatchObject({ actorId: 'juan', detail: 'Etiqueta NFC retirada: 04AB0021' });
+    expect(findSpoolByUid(removed, '04AB0021')).toBeUndefined();
+    expect(() => applyCommand(removed, { type: 'unlinkNfc', id: spool.id, version: removed.spools[0].version, uid: '04AB0021' }, 'me')).toThrow();
+    const reused = applyCommand(removed, { type: 'createSpool', filamentId: 'demo-forest', locationId: 'me', mounted: true, amount: amounts[0], nfcUids: ['04AB0021'] }, 'me');
+    expect(findSpoolByUid(reused, '04AB0021')?.id).not.toBe(spool.id);
+  });
   it('permite perfiles sin unidades pero impide unidades sin perfil', () => {
     expect(demoState().spools).toHaveLength(0);
     expect(() => applyCommand(emptyState(), { type: 'createSpool', filamentId: 'missing', locationId: 'me', mounted: true, amount: '≤100 %' }, 'me')).toThrow('catálogo');

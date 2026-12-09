@@ -1,10 +1,12 @@
 # Supabase: despliegue de Spoolio
 
+**Estado actual (9/12/2026):** sincronización, pedidos/lista de compra, retirada de NFC y acabados aplicados en el Supabase real mediante `supabase/aplicar-pendientes-20261209.sql`. `supabase/verificar-estado.sql` devolvió los siete indicadores `true`; no volver a ejecutar esas migraciones. Las instrucciones de aplicación inferiores describen la preparación histórica. Quedan pendientes las pruebas funcionales autenticadas y NFC en Android.
+
 ## Actualización de sincronización para 1.0
 
-Aplicar una sola vez **`supabase/migrations/202611190002_sync.sql`**, después del esquema inicial ya existente. Es una migración adicional transaccional: conserva catálogo, bobinas, usuarios, UID e historial. Añade revisiones, triggers e índices y las RPC `sp_sync`, `sp_command_sync` y `sp_history`; las RPC antiguas siguen disponibles. `sp_apply_command` es interna y no tiene permiso directo para usuarios.
+`supabase/migrations/202611190002_sync.sql` se aplicó una sola vez después del esquema inicial. Es una migración adicional transaccional: conserva catálogo, bobinas, usuarios, UID e historial. Añade revisiones, triggers e índices y las RPC `sp_sync`, `sp_command_sync` y `sp_history`; las RPC antiguas siguen disponibles. `sp_apply_command` es interna y no tiene permiso directo para usuarios.
 
-Esta migración está validada en PostgreSQL embebido; **todavía no se ha aplicado al proyecto real**. Hasta entonces la app usa automáticamente las RPC antiguas, con descargas completas. El respaldo solo se activa ante función inexistente, nunca ante falta de permisos o un fallo de guardado. No volver a ejecutar el SQL de reemplazo del catálogo.
+Esta migración está validada en PostgreSQL embebido y aplicada al proyecto real. La app conserva el respaldo de las RPC antiguas solo ante función inexistente, nunca ante falta de permisos o un fallo de guardado. No volver a ejecutar el SQL de reemplazo del catálogo.
 
 Con la migración, el primer `sp_sync` obtiene membresía e inventario en una llamada. Las siguientes peticiones llevan las revisiones conocidas y reciben únicamente los conjuntos modificados. El historial se pide por bobina al abrir su ficha; se vuelve a consultar cuando cambia el inventario. La caché persistente es de lectura, caduca a los siete días y se limpia al cerrar sesión o al detectar acceso revocado. Más detalles en [Rendimiento 1.0](RENDIMIENTO_1_0.md).
 

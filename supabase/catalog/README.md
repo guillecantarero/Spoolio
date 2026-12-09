@@ -1,5 +1,9 @@
 # Catálogo verificado — 19/11/2026
 
+## Acabados de los perfiles existentes — 09/12/2026
+
+La importación original conservó el tipo de acabado en `variant`. La nueva columna `finishes` ya está disponible en Supabase, pero los perfiles importados aún necesitan una actualización de datos. Ejecutar primero `02-previsualizar-acabados.sql` y revisar el recuento; después `02-asignar-acabados-existentes.sql` en el SQL Editor. El lote original contiene 78 perfiles Bambu Lab de las variantes reconocidas: CF 13, GF 14, Wood 6, Marble 2, Sparkle 6, Galaxy 4, Silk+ 13, Silk Multi-Color 10, Metal 5 y Glow 5. El script solo completa perfiles sin acabado, conserva los ajustes manuales y no altera colores, bobinas ni otras marcas. Puede repetirse sin volver a modificar los ya actualizados. La revisión de catálogo se incrementa para que los clientes conectados reciban el cambio.
+
 ## Carga completada en Supabase
 
 El usuario confirma la carga el 19/11/2026. `01-reemplazar-pruebas-catalogo.sql` queda como registro de la importación inicial: **no volver a ejecutarlo en el proyecto actual**. Las ampliaciones futuras deben usar SQL incremental.
@@ -14,7 +18,7 @@ El lote contiene **270 perfiles / 292 colores**, sin bobinas físicas; todas las
 
 - Se deduplican variantes con carrete/refill y pesos: son un mismo perfil. TPU 75A se distingue como 2.85 mm porque esa es la referencia publicada.
 - PLA Glow usa el color diurno que especifica su tabla.
-- Los efectos Marble, Galaxy, Sparkle, Wood y Metal se conservan en variante; el SVG representa el color base, no partículas o reflejos.
+- En la importación original, los efectos Marble, Galaxy, Sparkle, Wood y Metal se conservaron en variante; el SVG de entonces representaba solo el color base. Los SVG actuales incorporan esos efectos cuando `finishes` está asignado.
 - Sólido/gradiente/multicolor y translucidez se guardan por perfil. PC Transparent y Clear Black se representan translúcidos.
 - TPU 90A Blaze y Frozen son gradientes; Silk conserva multicolor simultáneo frente a gradiente según la ficha.
 - El PDF de Pure pierde caracteres con un extractor: se contrastó con otro y se renderizó. Se corrige la errata oficial Absolute Balck a Absolute Black con la ficha del producto.

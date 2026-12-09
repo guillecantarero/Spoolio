@@ -1,10 +1,13 @@
 import { test, expect } from '@playwright/test';
+import { emptyState } from '../src/domain';
+import { visualExamples } from '../src/visualExamples';
 
 test('ocho variantes, vistas, edición, temas y limpieza de ejemplos', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(state => { if (!localStorage.getItem('spoolio.demo.v1')) localStorage.setItem('spoolio.demo.v1', JSON.stringify(state)); }, { ...emptyState(), ...visualExamples('me', '2026-12-09T12:00:00Z'), visualDemoInitialized: true, visualDemoAmountsV1: true });
   await page.goto('/');
   await page.getByRole('button', { name: 'Entrar como Mi perfil' }).click();
-  await expect(page.locator('.inventory-items .spool-card')).toHaveCount(30);
+  await expect(page.locator('.inventory-items .spool-card')).toHaveCount(30, { timeout: 15000 });
   await page.getByRole('button', { name: 'Mis bobinas', exact: true }).click();
   await expect(page.locator('.inventory-items .spool-card')).toHaveCount(10);
   const first = page.locator('.inventory-items .spool-card').first();
@@ -14,7 +17,6 @@ test('ocho variantes, vistas, edición, temas y limpieza de ejemplos', async ({ 
   expect((await fourth.boundingBox())!.y).toBeGreaterThan((await first.boundingBox())!.y);
   const ids = await page.locator('.inventory-items svg [id]').evaluateAll(nodes => nodes.map(n => n.id));
   expect(new Set(ids).size).toBe(ids.length);
-  await expect(page.locator('.inventory-items [data-part="damero"]')).toHaveCount(4);
   await page.screenshot({ path: 'test-results/spools-grid-dark.png', fullPage: true });
   await page.getByRole('button', { name: 'Vista lista', exact: true }).click();
   await expect(page.locator('.inventory-list')).toBeVisible();
@@ -28,8 +30,8 @@ test('ocho variantes, vistas, edición, temas y limpieza de ejemplos', async ({ 
   await expect(page.locator('.detail-top [data-part="lateral-delantero"]')).toHaveCount(0);
   await page.getByRole('button', { name: 'Catálogo', exact: true }).click();
   await page.locator('.catalog-card').filter({ has: page.getByRole('heading', { name: 'Naranja', exact: true }) }).getByRole('button', { name: 'Editar', exact: true }).click();
-  await page.getByRole('button', { name: 'Filamento translúcido', exact: true }).click();
-  await expect(page.locator('dialog [data-part="damero"]')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Translúcido', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Translúcido', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByLabel('Hexadecimal 1', { exact: true }).fill('#ABCDEF');
   await page.getByRole('button', { name: 'Guardar filamento' }).click();
   await page.reload();

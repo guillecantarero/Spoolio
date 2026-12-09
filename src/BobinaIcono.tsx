@@ -1,4 +1,6 @@
 import { useId } from 'react';
+import type { Finish } from './finishes';
+import { FinishSvg } from './FinishSvg';
 
 type Props = {
   colores?: readonly string[];
@@ -9,14 +11,17 @@ type Props = {
   className?: string;
   decorative?: boolean;
   label?: string;
+  finishes?: readonly Finish[];
+  finishColor?: string;
 };
 
 /** Geometry from the user-approved bobina-minimalista-v2.svg. */
-export function BobinaIcono({ colores, vacia = false, montadaEnCarrete = true, translucido = false, size = 160, className = '', decorative = false, label }: Props) {
+export function BobinaIcono({ colores, vacia = false, montadaEnCarrete = true, translucido = false, size = 160, className = '', decorative = false, label, finishes, finishColor }: Props) {
   const uid = useId().replace(/:/g, '');
   const ids = { gradient: `${uid}-color`, outerGradient: `${uid}-outer-color`, curvedPaint: `${uid}-curved-paint`, checker: `${uid}-checker`, clip: `${uid}-clip`, title: `${uid}-title` };
   const valid = colores?.length ? colores.map(c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#92979E') : ['#92979E'];
   const name = label ?? `${montadaEnCarrete ? 'Bobina' : 'Refill'} · ${valid.length > 1 ? 'multicolor' : 'un color'} · ${translucido ? 'translúcido' : 'opaco'}`;
+  if (finishes && !vacia) return <FinishSvg kind="bobina" colors={valid} finishes={finishes} finishColor={finishColor} translucent={translucido} mounted={montadaEnCarrete} size={size} decorative={decorative} label={name} className={`bobina-icon ${className}`}/>;
   return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width={size} height={size} className={`bobina-icon ${className}`} role={decorative ? undefined : 'img'} aria-hidden={decorative || undefined} aria-labelledby={decorative ? undefined : ids.title} focusable="false">
     {!decorative && <title id={ids.title}>{name}</title>}
     <defs>

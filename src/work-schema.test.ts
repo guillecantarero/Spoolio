@@ -1,0 +1,56 @@
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+
+test('pedidos y compras: migración, RLS, auditoría, validación y conflictos', async () => {
+  const db = new PGlite();
+  const inv = '10000000-0000-0000-0000-000000000001', other = '10000000-0000-0000-0000-000000000002';
+  const actor = '20000000-0000-0000-0000-000000000001', stranger = '20000000-0000-0000-0000-000000000002';
+  const partner = '20000000-0000-0000-0000-000000000003';
+  const id = '30000000-0000-0000-0000-000000000001';
+  try {
+    await db.exec(`create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key);
+      create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+      grant usage on schema auth to authenticated; grant execute on function auth.uid() to authenticated;`);
+    await db.exec(readFileSync('supabase/migrations/202611190001_spoolio.sql', 'utf8'));
+    await db.exec(readFileSync('supabase/migrations/202612040001_work.sql', 'utf8'));
+    await db.query('insert into auth.users values ($1),($2),($3)', [actor, stranger, partner]);
+    await db.query("insert into sp_inventories values ($1,'Primero'),($2,'Otro')", [inv, other]);
+    await db.query("insert into sp_members values ($1,$2,'Yo'),($1,$5,'Compañero'),($3,$4,'Otro')", [inv, actor, other, stranger, partner]);
+    await db.exec('set role authenticated');
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)", [actor]);
+    const data = { title: 'Soporte', customer: 'Ana', quantity: 2, cost: 3, unitPrice: 5, dueDate: '', status: 'Pendiente', notes: '' };
+    const save = async (version: number, payload: object = data, kind = 'order', inventory = inv) => (await db.query<{ state: any }>('select sp_work_save($1,$2::jsonb) as state', [inventory, JSON.stringify({ kind, id, version, data: payload })])).rows[0].state;
+    const first = await save(0);
+    expect(first.orders[0]).toMatchObject({ version: 1, updatedBy: actor, data });
+    const done = await save(1, { ...data, status: 'Entregado' });
+    expect(done.orders[0].createdAt).toBe(first.orders[0].createdAt);
+    expect(done.orders[0].version).toBe(2);
+    await expect(save(1)).rejects.toThrow(/ha cambiado/);
+    await expect(save(2, { ...data, unitPrice: -1 })).rejects.toThrow(/inválidos/);
+    await expect(save(2, { ...data, dueDate: '2026-02-31' })).rejects.toThrow(/inválidos/);
+    await expect(save(2, { ...data, quantity: 1.5 })).rejects.toThrow(/inválidos/);
+    await expect(save(0, data, 'order', other)).rejects.toThrow(/acceso/);
+    const shopping = await save(0, { label: 'PLA azul', quantity: 2, notes: '', purchased: false }, 'shopping');
+    expect(shopping.shopping).toHaveLength(1);
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)", [partner]);
+    expect((await db.query<{ state: any }>('select sp_work_read($1) as state', [inv])).rows[0].state.shopping[0].data.quantity).toBe(2);
+    const shared = await save(1, { label: 'PLA azul', quantity: 3, notes: '', purchased: false }, 'shopping');
+    expect(shared.shopping[0]).toMatchObject({ version: 2, updatedBy: partner, data: { quantity: 3 } });
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)", [actor]);
+    expect((await db.query<{ state: any }>('select sp_work_read($1) as state', [inv])).rows[0].state.shopping[0].data.quantity).toBe(3);
+    await expect(save(1, { label: 'PLA azul', quantity: 4, notes: '', purchased: false }, 'shopping')).rejects.toThrow(/ha cambiado/);
+    await expect(save(1, { quantity: 2, notes: '', purchased: false }, 'shopping')).rejects.toThrow(/inválidos/);
+    expect((await db.query('select * from sp_work_events')).rows).toHaveLength(4);
+    await expect(db.query("update sp_orders set version=9")).rejects.toThrow();
+    await expect(db.query('delete from sp_work_events')).rejects.toThrow();
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)", [stranger]);
+    expect((await db.query('select * from sp_orders')).rows).toHaveLength(0);
+    expect((await db.query('select * from sp_shopping')).rows).toHaveLength(0);
+    expect((await db.query('select * from sp_work_events')).rows).toHaveLength(0);
+    await expect(db.query('select sp_work_read($1)', [inv])).rejects.toThrow(/acceso/);
+    await expect(save(2)).rejects.toThrow(/acceso/);
+    await db.exec('set role anon');
+    await expect(db.query('select sp_work_read($1)', [inv])).rejects.toThrow();
+  } finally { await db.close(); }
+}, 60000);

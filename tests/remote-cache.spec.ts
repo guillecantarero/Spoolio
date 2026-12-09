@@ -25,6 +25,7 @@ test('arranque con caché, consulta por revisiones, historial diferido y cierre 
      return route.fulfill({json:{inventoryId:'inv',revisions,...(!lastKnown ? {users:state.users,places:state.places,filaments:state.filaments,spools:state.spools} : {})}});
    }
    if(path.endsWith('/sp_history')) {historyCalls++;return route.fulfill({json:state.events});}
+   if(path.endsWith('/sp_brand_read')) return route.fulfill({json:{brands:['Marca'],canManage:false}});
    if(path.endsWith('/sp_snapshot')||path.endsWith('/sp_inventories')) legacyCalls++;
    return route.fulfill({status:204});
  });
@@ -37,7 +38,7 @@ test('arranque con caché, consulta por revisiones, historial diferido y cierre 
  await expect.poll(()=>syncCalls).toBe(2);expect(lastKnown).toEqual(revisions);
  offline=true;delay=false;release();
  await expect(page.locator('.sync-state')).toContainText('desactualizados');await expect(page.locator('.spool-card')).toHaveCount(1);
- await page.getByRole('navigation').getByRole('button',{name:'Configuración',exact:true}).click();
+ await page.getByRole('button',{name:'Configuración',exact:true}).click();
  await page.getByRole('button',{name:'Cerrar sesión',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Iniciar sesión',exact:true})).toBeVisible();
  expect(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('spoolio.remote.v1:')))).toEqual([]);
