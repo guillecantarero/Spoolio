@@ -1,5 +1,12 @@
 # Historial de versiones
 
+## 1.1.1 — 2026-12-09
+
+- Los campos obligatorios muestran el asterisco rojo antes del título, en la misma línea.
+- Las bobinas de Inventario y Mis bobinas respetan el ancho de las tarjetas en cuadrícula y lista.
+- Android `versionCode 7`; compatible como actualización de la APK 1.1.0.
+
+
 ## 1.1.0 — 2026-12-09
 
 - Eliminada la espera artificial de cinco segundos al elegir perfil en la vista previa; la animación se mantiene durante la carga remota real.

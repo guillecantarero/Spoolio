@@ -8,6 +8,9 @@ test('ocho variantes, vistas, edición, temas y limpieza de ejemplos', async ({ 
   await page.goto('/');
   await page.getByRole('button', { name: 'Entrar como Mi perfil' }).click();
   await expect(page.locator('.inventory-items .spool-card')).toHaveCount(30, { timeout: 15000 });
+  const gridArt = await page.locator('.inventory-grid .card-art').first().boundingBox();
+  const gridIcon = await page.locator('.inventory-grid .card-art .bobina-icon').first().boundingBox();
+  expect(gridArt && gridIcon && gridIcon.width <= gridArt.width).toBe(true);
   await page.getByRole('button', { name: 'Mis bobinas', exact: true }).click();
   await expect(page.locator('.inventory-items .spool-card')).toHaveCount(10);
   const first = page.locator('.inventory-items .spool-card').first();
@@ -20,6 +23,9 @@ test('ocho variantes, vistas, edición, temas y limpieza de ejemplos', async ({ 
   await page.screenshot({ path: 'test-results/spools-grid-dark.png', fullPage: true });
   await page.getByRole('button', { name: 'Vista lista', exact: true }).click();
   await expect(page.locator('.inventory-list')).toBeVisible();
+  const listArt = await page.locator('.inventory-list .card-art').first().boundingBox();
+  const listIcon = await page.locator('.inventory-list .card-art .bobina-icon').first().boundingBox();
+  expect(listArt && listIcon && listIcon.width <= listArt.width).toBe(true);
   await page.screenshot({ path: 'test-results/spools-list-dark.png', fullPage: true });
   await page.getByRole('button', { name: /Naranja translúcido.*Montada/ }).click();
   await expect(page.getByText('Translúcido', { exact: true })).toBeVisible();

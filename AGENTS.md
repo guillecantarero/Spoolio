@@ -1,5 +1,11 @@
 # Instrucciones para trabajar en Spoolio
 
+## Fix 1.1.1 — 09/12/2026
+
+- El usuario pidió `*Marca` y demás títulos obligatorios con el asterisco rojo antes del texto en la misma línea; reducir los SVG de bobina de Inventario y Mis bobinas en cuadrícula y lista; generar APK 1.1.1 y publicar el cambio como `fix/*`.
+- `versionCode 7` está versionado en `android/app/build.gradle` para sincronizar ambos PC. La migración de marcas de 1.1.0 sigue pendiente en Supabase mientras el usuario no confirme su ejecución.
+
+
 ## Entrega 1.1.0 — 09/12/2026
 
 - El usuario pidió generar la APK 1.1.0 y subir el código a Git. En Configuración debe mostrarse solo la versión, sin el número de compilación. Android usa `versionCode 6` internamente para actualizar la APK 1.0.0.

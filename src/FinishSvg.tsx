@@ -62,5 +62,5 @@ export function FinishSvg({ kind, colors, finishes = [], finishColor, translucen
       .replace('<svg ', '<svg width="100%" height="100%" ');
     return svg;
   }, [kind, colors.join(','), finishes.join(','), finishColor, translucent, mounted, instance]);
-  return <span className={className} style={{ display: 'inline-block', width: size, height: size, flexShrink: 0 }} role={decorative ? undefined : 'img'} aria-hidden={decorative || undefined} aria-label={decorative ? undefined : label} dangerouslySetInnerHTML={{ __html: markup }}/>
+  return <span className={className} style={{ display: 'inline-block', width: kind === 'bobina' ? `min(100%, ${size}px)` : size, height: kind === 'bobina' ? 'auto' : size, aspectRatio: kind === 'bobina' ? '1 / 1' : undefined, flexShrink: 0 }} role={decorative ? undefined : 'img'} aria-hidden={decorative || undefined} aria-label={decorative ? undefined : label} dangerouslySetInnerHTML={{ __html: markup }}/>
 }
