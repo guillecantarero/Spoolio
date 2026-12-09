@@ -7,6 +7,9 @@ test('recorrido completo local, persistencia y vista móvil', async ({ page }) =
   await page.getByRole('button', { name: 'Entrar como Mi perfil' }).click();
   await page.getByRole('navigation').getByRole('button', { name: 'Catálogo', exact: true }).click();
   await page.getByRole('button', { name: 'Añadir filamento', exact: true }).click();
+  await expect(page.locator('select[name="brand"]').locator('..')).toContainText('*Marca');
+  await expect(page.locator('input[name="material"]').locator('..')).toContainText('*Material');
+  await expect(page.locator('input[name="name"]').locator('..')).toContainText('*Nombre');
   await page.locator('select[name="brand"]').selectOption('Winkle');
   await page.locator('input[name="material"]').fill('PLA');
   await page.locator('input[name="name"]').fill('Aurora de prueba');

@@ -1,5 +1,10 @@
 # Spoolio
 
+## Versión 1.1.1
+
+Corrección de los títulos obligatorios del formulario y del tamaño de los iconos de bobina en Inventario y Mis bobinas. La APK local se genera en `artifacts/Spoolio-1.1.1.apk`; Android usa `versionCode 7` para actualizar la 1.1.0.
+
+
 ## Versión 1.1.0
 
 La aplicación muestra «Spoolio 1.1.0» en Configuración. El número interno de Android se incrementa para permitir la actualización. Esta entrega añade marcas compartidas, acabados visuales, gestión de NFC, lista de la compra y pedidos. La migración de marcas debe aplicarse en Supabase antes de usar esa función en la app conectada: [instrucciones](docs/MARCAS.md).
