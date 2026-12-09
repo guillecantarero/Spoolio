@@ -3,6 +3,7 @@
 ## Entrega 1.1.0 — 09/12/2026
 
 - El usuario pidió generar la APK 1.1.0 y subir el código a Git. En Configuración debe mostrarse solo la versión, sin el número de compilación. Android usa `versionCode 6` internamente para actualizar la APK 1.0.0.
+- La espera artificial de cinco segundos al elegir perfil en la demo fue retirada a petición del usuario. Mantener la animación para la carga remota real. Validación local: 45 pruebas unitarias y 21 E2E correctas; APK regenerada con esta mejora.
 - La migración `supabase/migrations/202612090003_brands.sql` sigue pendiente de ejecución manual en el Supabase real. Las migraciones anteriores ya fueron aplicadas; no repetirlas.
 
 ## Estado remoto confirmado — 09/12/2026

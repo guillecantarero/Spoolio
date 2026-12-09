@@ -32,7 +32,6 @@ import { amounts, type Amount, type Command, type Filament, type Spool, type Sta
 import { LocalDemoRepository, type Repository } from './repository';
 import { VISUAL_DEMO } from './visualExamples';
 import { BobinaIcono } from './BobinaIcono';
-import { LoadingSpool } from './LoadingSpool';
 import { HeliceIcono } from './HeliceIcono';
 import './style.css';
 import './theme.css';
@@ -78,7 +77,6 @@ function App({ initial, repository, remoteActor, logout, changePassword }: { ini
   }
   const [actor, setActor] = useState(remoteActor ?? '');
   const [removingNfc, setRemovingNfc] = useState(false);
-  const [previewLoading, setPreviewLoading] = useState(false);
   const [catalogOrder, setCatalogOrder] = useState(() => validCatalogOrder(localStorage.getItem('spoolio.catalogOrder')));
   function changeCatalogOrder(value: CatalogOrder) { try { localStorage.setItem('spoolio.catalogOrder', value); setCatalogOrder(value); } catch { setError('No se pudo guardar el orden.'); } }
   const [inventoryOrder, setInventoryOrder] = useState<InventoryOrder>(() => validOrder(localStorage.getItem('spoolio.inventoryOrder')));
@@ -174,8 +172,7 @@ function App({ initial, repository, remoteActor, logout, changePassword }: { ini
   const visible = React.useMemo(() => orderInventory(filteredUnits, state.filaments, state.places, effectiveOrder, nameLanguage), [filteredUnits, state.filaments, state.places, effectiveOrder, nameLanguage]);
   function changeTab(value: Tab) { setShoppingOpen(false); setNfcFilter('all'); if (value === 'Escanear') setScanSession(n => n + 1); setUnknownUid(''); setTab(value); setSelected(''); setQuery(''); setPlace(''); setMaterial(''); setBrand(''); setNotice(''); setError(''); }
 
-  if (previewLoading) return <LoadingSpool/>;
-  if (!actor) return <div className="welcome"><div className="welcome-card"><div className="wordmark">◉ spoolio</div><span className="eyebrow">PRIMERA VERSIÓN · DEMOSTRACIÓN LOCAL</span><h1>Selecciona tu perfil</h1><div className="profiles">{state.users.map(u => <button key={u.id} disabled={previewLoading} onClick={async () => { try { const next = await repository.read(); if (import.meta.env.DEV) { setPreviewLoading(true); await new Promise(resolve => setTimeout(resolve, 5000)); } setState(next); setActor(u.id); setPreviewLoading(false); } catch (e) { setPreviewLoading(false); setError((e as Error).message); } }}><span className="avatar">{u.name[0]}</span><span>Entrar como <strong>{u.name}</strong></span><span>→</span></button>)}</div><p className="fine">Acceso de demostración, sin contraseña. Las cuentas reales y la sincronización se conectarán más adelante.</p></div><div className="welcome-art" aria-hidden="true"><div className="reel reel-one"/><div className="reel reel-two"/><div className="reel reel-three"/></div></div>;
+  if (!actor) return <div className="welcome"><div className="welcome-card"><div className="wordmark">◉ spoolio</div><span className="eyebrow">PRIMERA VERSIÓN · DEMOSTRACIÓN LOCAL</span><h1>Selecciona tu perfil</h1><div className="profiles">{state.users.map(u => <button key={u.id} onClick={async () => { try { const next = await repository.read(); setState(next); setActor(u.id); } catch (e) { setError((e as Error).message); } }}><span className="avatar">{u.name[0]}</span><span>Entrar como <strong>{u.name}</strong></span><span>→</span></button>)}</div><p className="fine">Acceso de demostración, sin contraseña. Las cuentas reales y la sincronización se conectarán más adelante.</p></div><div className="welcome-art" aria-hidden="true"><div className="reel reel-one"/><div className="reel reel-two"/><div className="reel reel-three"/></div></div>;
 
   return <div className="app"><aside><div className="wordmark">◉ spoolio</div><nav aria-label="Navegación principal">{tabs.map((t, i) => <button key={t} aria-label={t} aria-current={tab === t ? "page" : undefined} className={`nav-item nav-item-${i} ${tab === t ? "active" : ""}`} onClick={() => changeTab(t)}>{i === 2 ? <><ScanShape/><span className="scan-composite" aria-hidden="true"><BobinaIcono colores={["#A3A3A3"]} size={58} decorative/><NavigationIcon index={2}/></span></> : i === 4 ? <WorkIcon kind="orders"/> : <NavigationIcon index={i}/> }{i !== 2 && <span className="nav-label">{t}</span>}</button>)}</nav><div className="account"><span className="avatar">{state.users.find(u => u.id === actor)!.name[0]}</span><div><strong>{state.users.find(u => u.id === actor)!.name}</strong><small>Inventario compartido{!remoteActor && ' · demo'}</small></div></div></aside><main>
 

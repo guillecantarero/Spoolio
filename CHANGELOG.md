@@ -2,6 +2,7 @@
 
 ## 1.1.0 — 2026-12-09
 
+- Eliminada la espera artificial de cinco segundos al elegir perfil en la vista previa; la animación se mantiene durante la carga remota real.
 - Formularios de bobinas y filamentos reorganizados; acabados visuales compartidos por marca, material y variante.
 - Retirada de etiquetas NFC, mejoras de escaneo y animación de carga.
 - Lista de la compra compartida y gestión básica de pedidos.

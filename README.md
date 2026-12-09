@@ -6,6 +6,8 @@ La aplicación muestra «Spoolio 1.1.0» en Configuración. El número interno d
 
 APK generada en `artifacts/Spoolio-1.1.0.apk` y excluida de Git. Declara `versionName 1.1.0` y `versionCode 6`; usa el mismo certificado que la APK 1.0.0. Las versiones finales se publican en `main` con etiqueta y los cambios de desarrollo en `develop`.
 
+Validación de esta entrega: 45 pruebas unitarias, 21 pruebas de interfaz y compilación Android correctas. Falta la prueba física en el teléfono y aplicar la migración de marcas en Supabase.
+
 APK Spoolio 1.0.0 generada en artifacts/Spoolio-1.0.0.apk. Paquete com.guillecantarero.spoolio.connected, versionCode 5 y firma v2 verificados. Firma local en %USERPROFILE%\.android\debug.keystore. Pendiente de prueba física en el Pixel.
 
 Spoolio 1.0.0 (compilación 5) usa com.guillecantarero.spoolio.connected para instalarse junto a la APK local 0.2.1. Por decisión del usuario tiene firma independiente e icono de bobina marfil/coral/carbón. La configuración de Supabase, JDK 21 y SDK 36 ya están disponibles en este PC. Conservar la nueva firma para futuras actualizaciones de Connect.

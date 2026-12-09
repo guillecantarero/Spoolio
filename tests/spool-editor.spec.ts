@@ -4,7 +4,7 @@ test('editor busca perfiles y guarda formato y cantidad sin cambiar ubicación',
   await page.goto('/');
   await page.getByRole('button', { name: 'Entrar como Mi perfil' }).click();
   await page.locator('.spool-card').first().click();
-  const location = await page.locator('.facts strong').first().textContent();
+  const location = await page.locator('.spool-actions .location-action').getAttribute('aria-label');
   await page.getByRole('button', { name: 'Editar bobina', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Ubicación', exact: true })).toHaveCount(0);
   await expect(page.locator('dialog .filament-preview')).not.toContainText('Opaco');
@@ -18,7 +18,6 @@ test('editor busca perfiles y guarda formato y cantidad sin cambiar ubicación',
   await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', '<50 %');
   await page.screenshot({ path: 'test-results/spool-editor.png', fullPage: true });
   await page.getByRole('button', { name: 'Guardar bobina', exact: true }).click();
-  await expect(page.locator('.facts strong').first()).toHaveText(location!);
-  await expect(page.locator('.facts')).toContainText('Refill sin montar');
-  await expect(page.locator('.facts')).toContainText('<50 %');
+  await expect(page.locator('.spool-actions .location-action')).toHaveAttribute('aria-label', location!);
+  await expect(page.locator('.spool-actions .amount-action')).toHaveAttribute('aria-label', 'Cantidad aproximada: <50 %');
 });

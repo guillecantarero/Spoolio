@@ -25,6 +25,7 @@ test('arranque con caché, consulta por revisiones, historial diferido y cierre 
      return route.fulfill({json:{inventoryId:'inv',revisions,...(!lastKnown ? {users:state.users,places:state.places,filaments:state.filaments,spools:state.spools} : {})}});
    }
    if(path.endsWith('/sp_history')) {historyCalls++;return route.fulfill({json:state.events});}
+   if(path.endsWith('/sp_brand_read')) return route.fulfill({json:{brands:['Marca'],canManage:false}});
    if(path.endsWith('/sp_snapshot')||path.endsWith('/sp_inventories')) legacyCalls++;
    return route.fulfill({status:204});
  });
