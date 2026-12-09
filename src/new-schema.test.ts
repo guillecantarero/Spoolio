@@ -1,0 +1,54 @@
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+
+test('migraciones pendientes: pedidos, NFC y acabados conservan datos y permisos', async () => {
+  const db = new PGlite();
+  const inventory = '10000000-0000-0000-0000-000000000001';
+  const actor = '20000000-0000-0000-0000-000000000001';
+  const location = '30000000-0000-0000-0000-000000000001';
+  const firstId = '40000000-0000-0000-0000-000000000001';
+  const secondId = '40000000-0000-0000-0000-000000000002';
+  try {
+    await db.exec(`create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key);
+      create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+      grant usage on schema auth to anon,authenticated; grant execute on function auth.uid() to anon,authenticated;`);
+    await db.exec(readFileSync('supabase/migrations/202611190001_spoolio.sql', 'utf8'));
+    await db.exec(readFileSync('supabase/aplicar-pendientes-20261209.sql', 'utf8'));
+    await db.query('insert into auth.users values ($1)', [actor]);
+    await db.query('insert into sp_inventories values ($1,$2)', [inventory, 'Spoolio']);
+    await db.query('insert into sp_members values ($1,$2,$3)', [inventory, actor, 'Guillermo']);
+    await db.query('insert into sp_places values ($1,$2,$3,$4)', [inventory, location, 'Guillermo', actor]);
+    await db.exec('set role authenticated');
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)", [actor]);
+    const filament = { id: firstId, brand: 'Marca', material: 'PLA', variant: 'Basic', name: 'Rojo', nameEn: 'Red', distribution: 'unicolor', colors: [{ hex: '#FF0000', name: '' }], translucent: false, sample: false, finishes: ['marble'], finishColor: '#222222' };
+    const save = async (value: object, expected: object | null = null) => (await db.query<{ state: any }>('select sp_save_filament_finish($1,$2::jsonb,$3::jsonb,null) as state', [inventory, JSON.stringify(value), expected ? JSON.stringify(expected) : null])).rows[0].state;
+    const first = await save(filament);
+    expect(first.filaments[0]).toMatchObject({ finishes: ['marble'], finishColor: '#222222' });
+    await save({ ...filament, id: secondId, name: 'Azul', colors: [{ hex: '#0000FF', name: '' }] });
+    const updated = await save({ ...filament, finishes: ['sparkle'], finishColor: '#C0C0C0' }, first.filaments[0]);
+    expect(updated.filaments.map((item: any) => item.finishColor)).toEqual(['#C0C0C0', '#C0C0C0']);
+    const created = (await db.query<{ state: any }>('select sp_command($1,$2::jsonb,null) as state', [inventory, JSON.stringify({ type: 'createSpool', filamentId: firstId, locationId: location, mounted: true, amount: '≤100 %', nfcUids: ['04AB0021'] })])).rows[0].state;
+    const spool = created.spools[0];
+    const unlinked = (await db.query<{ state: any }>('select sp_unlink_nfc($1,$2,$3,$4,null) as state', [inventory, spool.id, spool.version, '04AB0021'])).rows[0].state;
+    expect(unlinked.spools[0].nfcUids).toEqual([]);
+    expect((await db.query<{ data: any }>('select sp_work_read($1) as data', [inventory])).rows[0].data).toBeTruthy();
+    const metalId = '40000000-0000-0000-0000-000000000003';
+    const marbleId = '40000000-0000-0000-0000-000000000004';
+    const manualId = '40000000-0000-0000-0000-000000000005';
+    const otherBrandId = '40000000-0000-0000-0000-000000000006';
+    await save({ ...filament, id: metalId, brand: 'Bambu Lab', variant: 'Metal', finishes: [], finishColor: null });
+    await save({ ...filament, id: marbleId, brand: 'Bambu Lab', variant: 'Marble', finishes: [], finishColor: null });
+    await save({ ...filament, id: manualId, brand: 'Bambu Lab', variant: 'GF', finishes: ['gf'], finishColor: null });
+    await save({ ...filament, id: otherBrandId, brand: 'Otra marca', variant: 'Metal', finishes: [], finishColor: null });
+    await db.exec('reset role');
+    const revisionBefore = (await db.query<{ catalog: bigint }>('select catalog from sp_revisions where "inventoryId"=$1', [inventory])).rows[0].catalog;
+    await db.exec(readFileSync('supabase/catalog/02-asignar-acabados-existentes.sql', 'utf8'));
+    const revisionAfter = (await db.query<{ catalog: bigint }>('select catalog from sp_revisions where "inventoryId"=$1', [inventory])).rows[0].catalog;
+    expect(BigInt(revisionAfter)).toBeGreaterThan(BigInt(revisionBefore));
+    const updatedCatalog = (await db.query<{ id: string; finishes: string[]; finishColor: string | null }>('select id,finishes,"finishColor" from sp_filaments where id in ($1,$2,$3,$4) order by id', [metalId, marbleId, manualId, otherBrandId])).rows;
+    expect(updatedCatalog.map(item => [item.finishes, item.finishColor])).toEqual([[['metal'], null], [['marble'], '#000000'], [['gf'], null], [[], null]]);
+    await db.exec(readFileSync('supabase/catalog/02-asignar-acabados-existentes.sql', 'utf8'));
+    expect((await db.query('select finishes,"finishColor" from sp_filaments where id=$1', [marbleId])).rows[0]).toMatchObject({ finishes: ['marble'], finishColor: '#000000' });
+  } finally { await db.close(); }
+}, 60000);

@@ -1,9 +1,10 @@
+import { familyKey, uniqueFinishes, type Finish } from './finishes';
 import { visualExamples, VISUAL_DEMO } from './visualExamples';
 export const amounts = ['≤100 %', '<75 %', '<50 %', '<25 %'] as const;
 export type Amount = typeof amounts[number];
 export type Distribution = 'unicolor' | 'gradiente' | 'multicolor';
 export type Color = { hex: string; name: string };
-export type Filament = { id: string; brand: string; material: string; variant: string; name: string; nameEn?: string; distribution: Distribution; colors: Color[]; sample: boolean; translucent: boolean; demoSet?: string };
+export type Filament = { id: string; brand: string; material: string; variant: string; name: string; nameEn?: string; distribution: Distribution; colors: Color[]; sample: boolean; translucent: boolean; finishes?: Finish[]; finishColor?: string; demoSet?: string };
 export type Person = { id: string; name: string };
 export type Place = { id: string; name: string; userId?: string };
 export type Spool = { nfcUids?: string[]; id: string; filamentId: string; locationId: string; mounted: boolean; amount: Amount; version: number; createdAt: string; retiredAt?: string; retiredBy?: string; reason?: string; demoSet?: string };
@@ -15,6 +16,7 @@ export type Command =
   | { type: 'saveFilament'; filament: Filament }
   | { type: 'deleteFilament'; id: string }
   | { type: 'linkNfc'; id: string; version: number; uid: string }
+  | { type: 'unlinkNfc'; id: string; version: number; uid: string }
   | { type: 'createSpool'; nfcUids?: string[]; filamentId: string; locationId: string; mounted: boolean; amount: Amount }
   | { type: 'updateSpool'; filamentId?: string; id: string; version: number; locationId: string; mounted: boolean; amount: Amount }
   | { type: 'retire'; id: string; version: number; reason: 'agotada' | 'retirada manual' }
@@ -59,6 +61,12 @@ export function applyCommand(state: State, command: Command, actorId: string, no
   } else if (command.type === 'saveFilament') {
     const f = structuredClone(command.filament);
     requireValue(typeof f.translucent === 'boolean', 'Indica si el filamento es translúcido.');
+    f.finishes = uniqueFinishes(f.finishes);
+    requireValue(f.finishes.length <= 1, 'Selecciona un solo acabado.');
+    if (f.finishes[0] === 'marble' || f.finishes[0] === 'sparkle') {
+      f.finishColor = (f.finishColor ?? (f.finishes[0] === 'marble' ? '#000000' : '#C0C0C0')).toUpperCase();
+      requireValue(/^#[0-9A-F]{6}$/.test(f.finishColor), 'El color del acabado debe ser un hexadecimal válido.');
+    } else f.finishColor = undefined;
     f.nameEn = (f.nameEn ?? '').trim();
     f.brand = f.brand.trim(); f.material = f.material.trim(); f.name = f.name.trim(); f.variant = f.variant.trim();
     requireValue(f.id && f.brand && f.material && f.name, 'Completa marca, material y nombre del color.');
@@ -68,6 +76,8 @@ export function applyCommand(state: State, command: Command, actorId: string, no
     f.colors = f.colors.map(c => ({ name: c.name.trim(), hex: c.hex.toUpperCase() }));
     const index = next.filaments.findIndex(item => item.id === f.id);
     if (index < 0) next.filaments.push(f); else next.filaments[index] = f;
+    const group = familyKey(f.brand, f.material, f.variant);
+    for (const other of next.filaments) if (other.id !== f.id && familyKey(other.brand, other.material, other.variant) === group) { other.translucent = f.translucent; other.finishes = [...f.finishes]; other.finishColor = f.finishColor; }
   } else if (command.type === 'deleteFilament') {
     requireValue(!next.spools.some(s => s.filamentId === command.id), 'Este filamento tiene unidades o historial asociado y no se puede eliminar.');
     next.filaments = next.filaments.filter(f => f.id !== command.id);
@@ -94,6 +104,11 @@ export function applyCommand(state: State, command: Command, actorId: string, no
       requireValue(!findSpoolByUid(next, uid), 'Esta etiqueta ya está asociada a una bobina, activa o retirada.');
       spool.nfcUids = [...(spool.nfcUids ?? []), uid]; spool.version++;
       event(spool.id, 'edición', { detail: `Etiqueta NFC asociada: ${uid}` });
+    } else if (command.type === 'unlinkNfc') {
+      const uid = normalizeUid(command.uid);
+      requireValue((spool.nfcUids ?? []).includes(uid), 'Esta etiqueta ya no está asociada a la bobina.');
+      spool.nfcUids = spool.nfcUids!.filter(tag => tag !== uid); spool.version++;
+      event(spool.id, 'edición', { detail: `Etiqueta NFC retirada: ${uid}` });
     } else if (command.type === 'retire') {
       requireValue(['agotada', 'retirada manual'].includes(command.reason), 'Motivo de retirada inválido.');
       spool.retiredAt = now; spool.retiredBy = actorId; spool.reason = command.reason; spool.version++;

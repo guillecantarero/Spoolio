@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 test('configuración web identifica entorno y versión', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Entrar como Mi perfil' }).click();
-  await page.getByRole('navigation').getByRole('button', { name: 'Configuración' }).click();
+  await page.getByRole('button', { name: 'Configuración', exact: true }).click();
   await expect(page.getByText('No disponible en navegador', { exact: true })).toBeVisible();
   await expect(page.getByText(/Spoolio .*Web de desarrollo/)).toBeVisible();
 });
@@ -13,9 +13,9 @@ test('estado nativo simulado se actualiza y muestra versión instalada', async (
   ` }));
   await page.goto('/');
   await page.getByRole('button', { name: 'Entrar como Mi perfil' }).click();
-  await page.getByRole('navigation').getByRole('button', { name: 'Configuración' }).click();
+  await page.getByRole('button', { name: 'Configuración', exact: true }).click();
   await expect(page.getByText('Desactivado', { exact: true })).toBeVisible();
-  await expect(page.getByText('Spoolio 0.1.1-nfc · Compilación 2', { exact: true })).toBeVisible();
+  await expect(page.getByText('Spoolio 0.1.1-nfc', { exact: true })).toBeVisible();
   await page.evaluate(() => { (window as unknown as { testNfcEnabled: boolean }).testNfcEnabled = true; });
   await page.getByRole('button', { name: 'Actualizar estado' }).click();
   await expect(page.getByText('Activado', { exact: true })).toBeVisible();

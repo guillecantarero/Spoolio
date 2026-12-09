@@ -28,7 +28,7 @@ export function SpoolShelf({ filaments }: { filaments: Filament[] }) {
     {ordered.length > 0 && Array.from({ length: rows }, (_, row) => <div className="scan-shelf" key={row} style={{ height: `${100 / rows}%` }}>
       {Array.from({ length: columns }, (_, column) => {
         const filament = ordered[(row * columns + column) % ordered.length];
-        return <span className="shelf-spool" key={column} style={{ width: size * 0.5, zIndex: columns - column }}><BobinaIcono colores={filament.colors.map(c => c.hex)} translucido={filament.translucent} size={size} decorative/></span>;
+        return <span className="shelf-spool" key={column} style={{ width: size * 0.5, zIndex: columns - column }}><BobinaIcono colores={filament.colors.map(c => c.hex)} translucido={filament.translucent} finishes={filament.finishes ?? []} finishColor={filament.finishColor} size={size} decorative/></span>;
       })}
     </div>)}
   </div>;

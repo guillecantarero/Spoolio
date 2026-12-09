@@ -1,7 +1,9 @@
 import { RemoteCache, type Revisions } from './remoteCache';
+import { validateWork, type WorkCommand, type WorkState } from './work';
 import { createClient } from '@supabase/supabase-js';
 import type { Command, Filament, State } from './domain';
 import type { Repository } from './repository';
+import type { BrandState } from './brands';
 
 const url = import.meta.env.VITE_SUPABASE_URL?.trim();
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
@@ -27,6 +29,32 @@ export async function changeAccountPassword(client: Client, current: string, nex
 }
 
 export class SupabaseRepository implements Repository {
+  async readBrands(_actor: string): Promise<BrandState> { return this.serial(async () => {
+    const { data, error } = await this.client.rpc('sp_brand_read', { p_inventory: this.inventoryId });
+    if (this.missing(error)) throw new Error('Falta aplicar la migración de marcas en Supabase.');
+    if (error) throw this.failure(error);
+    return data as BrandState;
+  }); }
+  async addBrand(name: string, _actor: string): Promise<BrandState> { return this.serial(async () => {
+    const { data, error } = await this.client.rpc('sp_brand_add', { p_inventory: this.inventoryId, p_name: name });
+    if (error) throw this.failure(error);
+    return data as BrandState;
+  }); }
+  async readWork(): Promise<WorkState> { return this.serial(async () => {
+    const { data, error } = await this.client.rpc('sp_work_read', { p_inventory: this.inventoryId });
+    if (this.missing(error)) throw new Error('Pedidos y compras aún no están activados en el servidor. Falta aplicar la migración 202612040001_work.sql.');
+    if (error) throw this.failure(error);
+    if (this.disposed) throw new Error('La sesión ha cambiado.');
+    return data as WorkState;
+  }); }
+  async saveWork(command: WorkCommand, _actor: string): Promise<WorkState> { return this.serial(async () => {
+    validateWork(command);
+    const { data, error } = await this.client.rpc('sp_work_save', { p_inventory: this.inventoryId, p_command: command });
+    if (this.missing(error)) throw new Error('Pedidos y compras aún no están activados en el servidor. Falta aplicar la migración 202612040001_work.sql.');
+    if (error) throw this.failure(error);
+    if (this.disposed) throw new Error('La sesión ha cambiado.');
+    return data as WorkState;
+  }); }
   private state: State | null = null;
   private revisions: Revisions | null = null;
   private modern = true;
@@ -95,6 +123,16 @@ export class SupabaseRepository implements Repository {
   async execute(command: Command, _actorId: string, expected?: Filament | null): Promise<State> { return this.serial(async () => {
     // Always wait for the server transaction; there is no offline write queue.
     if (!this.inventoryId) throw new Error('Espera a que se conecte el inventario.');
+    if (command.type === 'unlinkNfc') {
+      const { data, error } = await this.client.rpc('sp_unlink_nfc', { p_inventory: this.inventoryId, p_spool: command.id, p_version: command.version, p_uid: command.uid, p_known: this.modern ? this.revisions : null });
+      if (error) throw this.failure(error);
+      return this.accept(data, this.modern);
+    }
+    if (command.type === 'saveFilament') {
+      const { data, error } = await this.client.rpc('sp_save_filament_finish', { p_inventory: this.inventoryId, p_filament: command.filament, p_expected: expected ?? null, p_known: this.modern ? this.revisions : null });
+      if (error) throw this.failure(error);
+      return this.accept(data, this.modern);
+    }
     const args = { p_inventory: this.inventoryId, p_command: command, p_expected: expected ?? null };
     if (this.modern) {
       const { data, error } = await this.client.rpc('sp_command_sync', { ...args, p_known: this.revisions });

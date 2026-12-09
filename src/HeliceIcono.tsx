@@ -1,11 +1,14 @@
 import { useId } from 'react';
+import type { Finish } from './finishes';
+import { FinishSvg } from './FinishSvg';
 
 /** User-provided helice-limpia.svg, recolored with the catalog profile. */
-export function HeliceIcono({ colores, translucido = false, size = 76 }: {
-  colores: readonly string[]; translucido?: boolean; size?: number;
+export function HeliceIcono({ colores, translucido = false, size = 76, finishes, finishColor }: {
+  colores: readonly string[]; translucido?: boolean; size?: number; finishes?: readonly Finish[]; finishColor?: string;
 }) {
   const uid = useId().replace(/:/g, '');
   const valid = colores.length ? colores.map(c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#92979E') : ['#92979E'];
+  if (finishes) return <FinishSvg kind="espiral" colors={valid} finishes={finishes} finishColor={finishColor} translucent={translucido} size={size} decorative className="helice-icon"/>;
   return (
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width={size} height={size} className="helice-icon" aria-hidden="true" focusable="false">
 

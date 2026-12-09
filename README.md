@@ -1,5 +1,11 @@
 # Spoolio
 
+## Versión 1.1.0
+
+La aplicación muestra «Spoolio 1.1.0» en Configuración. El número interno de Android se incrementa para permitir la actualización. Esta entrega añade marcas compartidas, acabados visuales, gestión de NFC, lista de la compra y pedidos. La migración de marcas debe aplicarse en Supabase antes de usar esa función en la app conectada: [instrucciones](docs/MARCAS.md).
+
+APK generada en `artifacts/Spoolio-1.1.0.apk` y excluida de Git. Declara `versionName 1.1.0` y `versionCode 6`; usa el mismo certificado que la APK 1.0.0. Las versiones finales se publican en `main` con etiqueta y los cambios de desarrollo en `develop`.
+
 APK Spoolio 1.0.0 generada en artifacts/Spoolio-1.0.0.apk. Paquete com.guillecantarero.spoolio.connected, versionCode 5 y firma v2 verificados. Firma local en %USERPROFILE%\.android\debug.keystore. Pendiente de prueba física en el Pixel.
 
 Spoolio 1.0.0 (compilación 5) usa com.guillecantarero.spoolio.connected para instalarse junto a la APK local 0.2.1. Por decisión del usuario tiene firma independiente e icono de bobina marfil/coral/carbón. La configuración de Supabase, JDK 21 y SDK 36 ya están disponibles en este PC. Conservar la nueva firma para futuras actualizaciones de Connect.
@@ -227,3 +233,13 @@ Consultar `AGENTS.md`, `docs/REQUISITOS.md`, `docs/VALIDACION.md` y `docs/ANDROI
 - Cambio de contraseña disponible en Configuración para cuentas remotas: actual + nueva + confirmación, mediante Auth updateUser con current_password. No requiere migración SQL. Pendiente de próxima APK y prueba con cuenta real.
 
 - Catálogo real preparado en `supabase/catalog/01-reemplazar-pruebas-catalogo.sql`: 270 perfiles verificados, 17 pendientes documentados. Usuario autoriza borrar todos los datos actuales de prueba (catálogo/bobinas/NFC/historial), conservando cuentas y ubicaciones. El usuario confirma la carga remota del catálogo el 19/11/2026. No volver a usar el reemplazo después de cargar datos reales. Fuentes, cobertura y validación en `supabase/catalog/README.md`.
+
+## Preview de formularios y NFC (en revisión)
+
+En la rama feature/formularios-flujo-nfc, iniciar Vite con VITE_DATA_MODE=local y abrir /?nfcPreview=1. Escanear ofrece dos controles temporales identificados como simulación. Simular etiqueta nueva permite probar alta con uno o dos UID; después de guardar, Simular etiqueta conocida abre la ficha en Inventario. Los controles no aparecen en producción ni en modo Supabase. Datos guardados solo en el navegador; no se ha generado otra APK.
+
+## Pedidos y compras (preview)
+
+Pedidos sustituye a Configuración en la navegación; los ajustes se abren desde el engranaje en las otras cuatro pantallas. Incluye calculadora de coste, pedidos editables e historial de entregados/cancelados. Carrito del catálogo: lista de compra pendiente/comprada. Mis bobinas e Inventario incluyen indicador y filtro sin NFC.
+
+Persistencia local disponible en el preview. Para compartir estos datos con Supabase, consultar [Activación y alcance](docs/PEDIDOS_COMPRAS.md). La migración está preparada, no aplicada en remoto. No se ha generado otra APK.

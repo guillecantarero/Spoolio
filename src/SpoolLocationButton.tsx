@@ -2,11 +2,13 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { Place } from './domain';
 import { SpoolActionIcon } from './SpoolActionIcon';
 
-export function SpoolLocationButton({ places, locationId, currentPlace, busy, onMove }: {
+export function SpoolLocationButton({ places, locationId, currentPlace, busy, onMove, compact = false }: {
   places: Place[]; locationId: string; currentPlace?: string; busy: boolean;
   onMove: (id: string) => Promise<boolean>;
+  compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [showName, setShowName] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -20,6 +22,7 @@ export function SpoolLocationButton({ places, locationId, currentPlace, busy, on
     // Touch emits pointerleave after pointerup, before click: only cancel a live hold.
     if (start.current) suppressClick.current = true;
     clearHold();
+    if (compact) setShowName(false);
   }
   async function move(destination: string) {
     if (busy || saving.current) return;
@@ -42,28 +45,29 @@ export function SpoolLocationButton({ places, locationId, currentPlace, busy, on
       window.removeEventListener('blur', blur); window.removeEventListener('scroll', cancel, true);
     };
   }, []);
-  return <div className="location-control" ref={root} onKeyDown={e => {
+  return <div className={`location-control${compact ? ' compact-location' : ''}`} ref={root} onKeyDown={e => {
     if (e.key === 'Escape') { cancel(); setOpen(false); trigger.current?.focus(); }
   }} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) { cancel(); setOpen(false); } }}>
-    <button ref={trigger} className="spool-action location-action" disabled={busy}
+    <button type="button" ref={trigger} className="spool-action location-action" disabled={busy}
       aria-label={`Cambiar ubicación: ${name}`} aria-expanded={open} aria-controls={id}
-      title="Pulsa para elegir ubicación; mantén pulsado para moverla contigo"
+      title={compact ? 'Pulsa para elegir ubicación; mantén pulsado para ver la actual' : 'Pulsa para elegir ubicación; mantén pulsado para moverla contigo'}
       onContextMenu={e => e.preventDefault()}
       onPointerDown={e => {
         if (e.button !== 0 || !e.isPrimary || busy) return;
         clearHold(); suppressClick.current = false; start.current = { x: e.clientX, y: e.clientY };
         timer.current = setTimeout(() => {
           clearHold(); suppressClick.current = true;
-          if (currentPlace) void move(currentPlace);
+          if (compact) setShowName(true);
+          else if (currentPlace) void move(currentPlace);
         }, 600);
       }}
       onPointerMove={e => { if (start.current && Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) > 10) cancel(); }}
-      onPointerUp={clearHold} onPointerCancel={cancel} onPointerLeave={cancel}
+      onPointerUp={() => { clearHold(); if (compact) setShowName(false); }} onPointerCancel={cancel} onPointerLeave={cancel}
       onClick={e => { if (e.detail !== 0 && suppressClick.current) return; setOpen(v => !v); }}>
-      <SpoolActionIcon action="location"/><span>{name}</span>
+      <SpoolActionIcon action="location"/>{(!compact || showName) && <span>{name}</span>}
     </button>
     {open && <div id={id} className="location-options" role="group" aria-label="Elegir ubicación">
-      {places.map(place => <button key={place.id} disabled={busy} aria-pressed={place.id === locationId}
+      {places.map(place => <button type="button" key={place.id} disabled={busy} aria-pressed={place.id === locationId}
         onClick={() => void move(place.id)}>{place.name}</button>)}
     </div>}
   </div>;

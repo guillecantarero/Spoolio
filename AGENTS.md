@@ -1,5 +1,26 @@
 # Instrucciones para trabajar en Spoolio
 
+## Entrega 1.1.0 — 09/12/2026
+
+- El usuario pidió generar la APK 1.1.0 y subir el código a Git. En Configuración debe mostrarse solo la versión, sin el número de compilación. Android usa `versionCode 6` internamente para actualizar la APK 1.0.0.
+- La migración `supabase/migrations/202612090003_brands.sql` sigue pendiente de ejecución manual en el Supabase real. Las migraciones anteriores ya fueron aplicadas; no repetirlas.
+
+## Estado remoto confirmado — 09/12/2026
+
+- El usuario ejecutó en el Supabase real `supabase/aplicar-pendientes-20261209.sql`. `supabase/verificar-estado.sql` devolvió los siete indicadores `true`; las RPC nuevas se ven desde la API y rechazan correctamente las llamadas sin sesión con `42501`.
+- Las notas inferiores que describen `202611190002_sync.sql`, `202612040001_work.sql` y las migraciones de NFC/acabados como pendientes de aplicar son históricas. No volver a ejecutarlas. Quedan pendientes pruebas funcionales con cuentas reales y NFC físico; no generar APK sin petición expresa.
+- La lista de compra usa `sp_shopping` por inventario. Todos los miembros pueden leer y modificar la misma lista; versión esperada evita sobrescrituras silenciosas. La interfaz actual permite añadir/restar desde el catálogo y actualizar cantidad o quitar desde el carrito. Pedidos y calculadora siguen en revisión. Preview remoto local: puerto 5200; preview demo: puerto 5199.
+- Pedidos: formulario sin fecha prevista ni campo editable de coste de producción; total visible derivado de cantidad × precio por pieza. `cost` y `dueDate` siguen en el esquema por compatibilidad y para revisar la calculadora con los parámetros que aportará el usuario. Entregado se muestra como Completado en verde, estados en curso en amarillo, Cancelado en rojo.
+
+## Ampliación autorizada — 04/12/2026
+
+- El usuario autoriza primera versión de Pedidos/calculadora/historial, lista de compra, Configuración en cabeceras e indicador/filtro sin NFC. Sustituye las exclusiones históricas de compras y pedidos; no amplía a tiendas ni impresoras.
+- Persistencia adicional con migración supabase/migrations/202612040001_work.sql. Mantener compatibilidad con los clientes anteriores. No asumir que está aplicada en remoto; instrucciones en docs/PEDIDOS_COMPRAS.md.
+
+## Interfaz en revisión — 04/12/2026
+
+- Autorizado preview web del nuevo flujo NFC y formularios en feature/formularios-flujo-nfc. Excepción temporal a la prohibición histórica de simulaciones: controles explícitos solo en desarrollo web local con ?nfcPreview=1; retirarlos al aprobar el diseño. No generar APK.
+
 ## Flujo vigente — 04/12/2026
 
 - Publicar 1.0.0 en main con etiqueta v1.0.0. main conserva entregas finales; develop integra desarrollo; usar feature/*, fix/* y hotfix/* por tarea, nunca por PC. Seguir docs/VERSIONES.md.

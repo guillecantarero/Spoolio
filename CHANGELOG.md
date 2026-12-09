@@ -1,5 +1,14 @@
 # Historial de versiones
 
+## 1.1.0 — 2026-12-09
+
+- Formularios de bobinas y filamentos reorganizados; acabados visuales compartidos por marca, material y variante.
+- Retirada de etiquetas NFC, mejoras de escaneo y animación de carga.
+- Lista de la compra compartida y gestión básica de pedidos.
+- Marcas seleccionables de una lista común; solo Guillermo puede añadir marcas desde Configuración.
+- Android `versionCode 6`. La migración de marcas `202612090003_brands.sql` requiere aplicación manual en Supabase antes de usar esa función en la app conectada.
+
+
 ## 1.0.0 — 2026-12-04
 
 - Integración de cuentas y repositorio remoto Supabase.

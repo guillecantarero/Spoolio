@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { cancelNfc, scanUid } from './nfc';
-export function NfcScanButton({ onRead, children = 'Escanear etiqueta', className = '', disabled = false, label }: {
-  onRead: (uid: string) => void | Promise<void>; children?: React.ReactNode; className?: string; disabled?: boolean; label?: string;
+export function NfcScanButton({ onRead, children = 'Escanear etiqueta', className = '', disabled = false, label, readUid = scanUid }: {
+  onRead: (uid: string) => void | Promise<void>; children?: React.ReactNode; className?: string; disabled?: boolean; label?: string; readUid?: () => Promise<string>;
 }) {
   const [reading, setReading] = useState(false);
   const [error, setError] = useState('');
@@ -11,7 +11,7 @@ export function NfcScanButton({ onRead, children = 'Escanear etiqueta', classNam
   async function scan() {
     if (active.current) return;
     active.current = true; setReading(true); setError('');
-    try { const uid = await scanUid(); if (mounted.current) await onRead(uid); }
+    try { const uid = await readUid(); if (mounted.current) await onRead(uid); }
     catch (e) { if (mounted.current) setError((e as Error).message); }
     finally { active.current = false; if (mounted.current) setReading(false); }
   }
