@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { SupabaseRepository, accountCache, changeAccountPassword, type Client } from './supabaseRepository';
 import type { State } from './domain';
+import { LoadingSpool } from './LoadingSpool';
 
 export function RemoteSession({ children, client }: { client: Client; children: (state: State, actor: string, repository: SupabaseRepository, logout: () => Promise<void>, changePassword: (current: string, next: string) => Promise<void>) => ReactNode }) {
   const [actor, setActor] = useState<string | null>(null);
@@ -41,6 +42,7 @@ export function RemoteSession({ children, client }: { client: Client; children: 
     finally { setBusy(false); }
   }
   if (actor && loaded?.actor === actor) return children(loaded.state, actor, loaded.repository, logout, (current, next) => changeAccountPassword(client, current, next));
+  if (!error && (!ready || actor)) return <LoadingSpool message={actor ? 'Conectando al inventario…' : 'Comprobando sesión…'}/>;
   return <div className="welcome"><div className="welcome-card"><div className="wordmark">◉ spoolio</div><h1>{actor ? 'Conectando al inventario' : 'Iniciar sesión'}</h1>
     {error && <p role="alert" className="error">{error}</p>}
     {!ready ? <p role="status">Comprobando sesión…</p> : actor ? <><button disabled={busy} onClick={() => setRetry(n => n + 1)}>Reintentar conexión</button><button disabled={busy} onClick={() => { void logout().catch(() => {}); }}>Cerrar sesión</button></> :

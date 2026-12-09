@@ -161,3 +161,9 @@ Las comprobaciones de actor en el modelo local son validaciones funcionales, no 
 - Integración de Auth y repositorio asíncrono compilada. Demo local y sus 13 recorridos E2E correctos. Un recorrido adicional con Supabase simulado verifica login, falta de membresía, reintento, persistencia de sesión, guardado fallido sin falso éxito y cierre de sesión.
 - Migración ejecutada en PostgreSQL embebido con roles; pruebas de permisos, historial, conflictos, UID e integridad transaccional. Monitor: tres pruebas correctas de lectura mínima, rechazo de secretos y detección de fallos.
 - En esa revisión estaban pendientes la migración remota, cuentas y catálogo. El usuario confirmó después esquema, accesos y carga del catálogo; véase el estado actual al principio. Siguen pendientes la prueba autenticada real, el recorrido entre dispositivos, copias automáticas y avisos externos del monitor. No se generó una APK.
+
+## Preview de formularios y NFC — 04/12/2026
+
+- Rama feature/formularios-flujo-nfc: build web correcto; 38 pruebas unitarias y los 16 recorridos existentes correctos. Tras añadir dos escenarios, los 6 recorridos de formularios/NFC pasan, incluido rechazo de UID repetido, segunda etiqueta conocida sin asociación automática y preview de uno/dos UID. Comprobación adicional del scrollbar por teclado correcta.
+- Capturas móviles a 390 px revisadas: dos acciones grandes, scrollbar visible, flecha de retorno y disquete de guardado a la derecha. Preview temporal solo en desarrollo local con ?nfcPreview=1, sin Supabase.
+- Sin generar APK ni probar hardware NFC. El servidor de preview usa puerto 5199; datos de demostración por origen del navegador.

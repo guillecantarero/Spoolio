@@ -1,5 +1,13 @@
 # Spoolio — Requisitos y decisiones
 
+Actualización de interfaz (9 de diciembre de 2026): en el alta de bobina, ubicación, formato y cantidad se presentan en una fila con proporción 1:1:2. La ubicación usa el icono de la ficha: pulsación corta abre las ubicaciones y pulsación larga muestra el nombre elegido. La lista de filamentos gana altura. Al editar una bobina, la ubicación sigue cambiándose desde su ficha.
+
+La ficha de bobina muestra cuatro acciones en una fila: ubicación, cantidad aproximada con franja del color correspondiente, edición y retirada. Los datos de ubicación, formato y cantidad dejan de repetirse encima. El editor de filamentos muestra los acabados como botones con muestras de espiral; las bobinas de ejemplo y los iconos del catálogo aplican las capas de los SVG de acabados. Los acabados y la translucidez se comparten por marca, material y variante. La migración de persistencia remota `202612090002_filament_finishes.sql` quedó aplicada el 9/12/2026.
+
+El editor de filamentos sigue este orden: marca/material, variante y botón de muestra, nombres en español e inglés, previsualización, sólido/gradiente, colores, transparencia, acabados y guardar/eliminar. El acabado es de selección única; la translucidez es independiente. Mármol y Sparkle permiten elegir el color de sus vetas y destellos, negro y plateado por defecto. El color elegido también se comparte por marca, material y variante.
+
+Los campos obligatorios del editor muestran un asterisco rojo; los opcionales no llevan texto adicional. Los nombres visibles de los acabados `sparkle`, `silk` y `glow` son Sparkle, Silk y Glow. Galaxy conserva sus motas; Sparkle tiene menos destellos y más grandes; Mármol utiliza vetas. CF, GF y Madera emplean patrones diferentes, con fibras de carbono gris oscuro y fibras de vidrio gris claro. La integración remota de estos cambios y de NFC, pedidos y compra se documenta en `docs/MIGRACIONES_PENDIENTES.md`.
+
 Estado: entrega 1.0.0 conectada, con APK local generada; NFC confirmado en Pixel en una versión anterior y validación física de 1.0.0 pendiente. Integración Supabase implementada; esquema y cuentas confirmados por el usuario, salud remota comprobada y operaciones autenticadas pendientes de validación.
 
 Última actualización: 4 de diciembre de 2026.
@@ -38,11 +46,12 @@ Este documento recoge las decisiones del usuario y los requisitos del documento 
 | NAV-02 | Inventario | Todas las unidades activas, mostrando dónde están. Permite consultar las de otras personas y Fablab mediante filtros. |
 | NAV-03 | Escanear | Leer NFC y abrir las acciones correspondientes a una etiqueta conocida o desconocida. |
 | NAV-04 | Catálogo | Consultar, añadir y modificar perfiles de filamento, tengan o no unidades en inventario. Mostrar si la muestra está hecha. |
-| NAV-05 | Configuración | Datos de la cuenta y ajustes. El detalle de preferencias se concretará después. |
+| NAV-05 | Configuración | Acceso mediante engranaje desde Mis bobinas, Inventario, Catálogo y Pedidos; no desde Escanear. Volver retorna a la pestaña de origen. |
+| NAV-10 | Pedidos | Quinta pestaña, con icono de paquete, calculadora de producción, pedidos en curso e historial. |
 
 - **NAV-06.** El botón octogonal inicia directamente la lectura NFC y muestra la animación decorativa Benchy y el estado de lectura por separado. Durante una lectura activa no muestra botones. Si falla (NFC apagado, error o tiempo agotado), muestra «Volver a intentar»; al reintentar se oculta mientras lee. Salir cancela la lectura automáticamente. En navegador se indica la indisponibilidad de NFC; el Benchy sigue animándose como decoración. Escanear no ofrece alta manual: esta se inicia mediante un botón de bobina neutra con + a la derecha del título de Mis bobinas e Inventario, igual que el alta de filamentos del catálogo. Se mantiene el alta desde un perfil de catálogo y desde una etiqueta desconocida.
 - **NAV-07.** Buscar y filtrar inventario por marca, material, color y ubicación. Las unidades retiradas quedan fuera de las vistas activas.
-- **NAV-08.** Navegación fija inferior en este orden: Mis bobinas, Inventario, Escanear, Catálogo, Configuración. Escanear es el botón central más grande, con forma de octógono de esquinas redondeadas e icono NFC minimalista sin texto visible. Los cuatro botones laterales son cuadrados; los adyacentes se ajustan al contorno del octógono.
+- **NAV-08.** Navegación fija inferior en este orden: Mis bobinas, Inventario, Escanear, Catálogo, Pedidos. Escanear es el botón central más grande, con forma de octógono de esquinas redondeadas e icono NFC minimalista sin texto visible. Los cuatro botones laterales son cuadrados; los adyacentes se ajustan al contorno del octógono.
 - **NAV-09.** La barra inferior ocupa todo el ancho de la pantalla, sin marco ni contenedor exterior redondeado y sin márgenes laterales. Mantener el área segura inferior del dispositivo.
 - **UI-01.** Modo oscuro predeterminado. Configuración incluye un botón a la derecha del título, en la misma posición y tamaño que las altas de bobinas y filamentos. Sin texto visible: SVG minimalista de sol en modo oscuro (cambia a claro) y luna en modo claro (cambia a oscuro), con nombre accesible. Sustituye al panel Apariencia y conserva la preferencia en el dispositivo.
 
@@ -62,6 +71,8 @@ Este documento recoge las decisiones del usuario y los requisitos del documento 
 
 - **UI-14.** Las tarjetas del catálogo muestran siempre la variante debajo del nombre (Basic, Matte, Silk, etc.) y añaden Translúcido cuando corresponde. Si no se ha definido variante ni translucidez, muestran «Sin variante»; no inferir una familia del material.
 
+- **UI-14.** La pantalla de etiqueta nueva no muestra subtítulo bajo el encabezado. En el botón central de navegación, el símbolo NFC se superpone abajo a la derecha de la bobina, coherente con los demás iconos compuestos.
+
 - **UI-13.** El formulario del catálogo ofrece botones con hélice para Sólido y Gradiente (excluyentes) y un botón independiente Translúcido (activable/desactivable con cualquiera). La selección queda resaltada y los SVG muestran cada efecto. Al guardar sólido se conserva solo el primer color; al alternar antes de guardar se mantienen los colores en el formulario. Los perfiles antiguos multicolor se presentan como gradiente y conservan su valor si no se cambia la distribución explícitamente.
 
 - **UI-12.** Las acciones de cada tarjeta del catálogo muestran hélice neutra con lápiz para editar y bobina neutra con + para añadir unidad, sin texto visible y con nombres accesibles. Las tarjetas del catálogo mantienen la misma altura, con hélice arriba y botones alineados abajo; Muestra y su indicador quedan también anclados abajo, justo encima de la línea divisoria. El espacio sobrante queda entre el texto del perfil y este bloque inferior.
@@ -80,6 +91,11 @@ Este documento recoge las decisiones del usuario y los requisitos del documento 
 - **UI-06.** El título de cada pestaña usa su color de acento. Los números y textos de los contadores usan azul para «Contigo» y verde para «Total en inventario», independientemente de la pestaña. Mantener contraste legible en ambos temas.
 
 - **ORD-01.** Inventario y Mis bobinas incluyen un desplegable directo «Ordenar» (sin panel intermedio): nombre A–Z/Z–A, marca, material, ubicación, menor cantidad y más recientes. La opción Ubicación solo se ofrece en Inventario; en Mis bobinas se usa Nombre si estaba seleccionada Ubicación. Guardar la preferencia local. Mantener siempre contiguas las unidades del mismo perfil del catálogo (también montadas/refill). Ordenar grupos completos: menor cantidad por su unidad menos llena, recientes por su alta más reciente y ubicación por su primera ubicación alfabética; luego ordenar unidades dentro del grupo. Los filtros se aplican antes de agrupar.
+
+- **UI-14.** La pantalla de etiqueta nueva no muestra subtítulo bajo el encabezado. En el botón central de navegación, el símbolo NFC se superpone abajo a la derecha de la bobina, coherente con los demás iconos compuestos.
+
+- **UI-13.** Los formularios de alta/edición muestran guardar como icono SVG de disquete alineado a la derecha, con nombre accesible. La cabecera incluye flecha para volver; el selector de filamentos muestra scrollbar visible a la derecha. Quitar el acceso a crear un filamento desde añadir bobina; las altas de catálogo se realizan desde Catálogo.
+- **NFC-14.** Autorizar temporalmente simulación explícita de etiqueta nueva/conocida en desarrollo web local mediante ?nfcPreview=1 para revisar el diseño; nunca en builds de producción ni con Supabase. Retirar los controles después de la revisión.
 
 ## 4. Catálogo de filamentos
 
@@ -115,7 +131,7 @@ Este documento recoge las decisiones del usuario y los requisitos del documento 
 - **CAT-03.** Un perfil puede tener **cero, una o varias unidades** asociadas.
 - **CAT-04.** Toda unidad del inventario debe estar asociada a **exactamente un perfil** del catálogo. No se admiten unidades sin perfil.
 - **CAT-05.** Al registrar una unidad se selecciona un perfil existente o se crea uno nuevo. Los perfiles se reutilizan en compras posteriores.
-- **CAT-06.** Se pueden crear perfiles de cualquier marca, por ejemplo Winle.
+- **CAT-06.** La marca del filamento se elige de una lista compartida. Las marcas existentes se conservan; Bambu y Bambu lab se unifican como Bambu Lab. Solo el perfil administrador de Guillermo puede añadir marcas desde Configuración. El permiso se vincula a su identificador de cuenta. Las nuevas marcas son visibles para todos y la base de datos rechaza marcas libres enviadas por clientes antiguos.
 - **CAT-07.** Cada perfil tiene un indicador compartido **«Muestra hecha / No hecha»**. No se necesita registrar quién tiene la muestra ni dónde está. En las tarjetas se muestra solo un indicador no interactivo: palabra «Muestra» seguida de círculo con marca verde si está hecha, círculo con guion neutro si está pendiente. Se modifica desde el formulario de edición de filamento.
 - **CAT-08.** Agotar o retirar una unidad no elimina su perfil ni cambia el indicador de muestra.
 - **CAT-09.** No eliminar perfiles con unidades asociadas, incluidas las retiradas, para preservar la integridad del historial.
@@ -151,7 +167,7 @@ Este documento recoge las decisiones del usuario y los requisitos del documento 
 - **NFC-06.** El alta debe guiar el escaneo de ambas etiquetas. Permitir completarla si una o ambas están estropeadas o no disponibles, y añadir etiquetas después.
 - **NFC-07.** El detalle de cómo distinguir «estropeada», «ausente» y «pendiente» aún está por decidir.
 - **NFC-08.** Etiqueta conocida de unidad activa: abrir su ficha y permitir consultar, editar o cambiar ubicación. Escanear por sí solo no cambia nada.
-- **NFC-09.** Etiqueta desconocida: ofrecer crear una unidad o asociarla a una existente. Evitar crear otra unidad solo por escanear la segunda etiqueta.
+- **NFC-09.** Etiqueta desconocida: mostrar dos acciones grandes con iconos, leer la otra etiqueta o añadir bobina directamente con la primera. Si la segunda es distinta y desconocida, abrir el alta con ambos UID; rechazar repetir la misma. Si una etiqueta es conocida, navegar a Inventario y abrir su ficha sin asociar automáticamente otra etiqueta. Sustituye el selector de asociación de esta pantalla; se mantiene añadir etiquetas desde la ficha existente.
 - **NFC-10.** Impedir asociar una etiqueta ya vinculada a otra unidad y mostrar un mensaje comprensible.
 - **NFC-11.** Conservar las etiquetas de unidades retiradas; al escanearlas, informar de que esa unidad fue retirada, sin tratarla como desconocida.
 - **NFC-12.** Prever futuras etiquetas propias, posiblemente NTAG213, y la separación entre carrete reutilizable y carga. El sistema de vinculación y reutilización de esas etiquetas se diseñará cuando se incorpore esa función.
@@ -238,11 +254,19 @@ El recorrido local está implementado. El 19/11/2026 el usuario autoriza conecta
 - **DEMO-05.** La demo registra fechas del dispositivo. La versión conectada debe usar fechas del servidor y validación transaccional de permisos.
 - **DEMO-06.** Se incluye consulta básica de unidades retiradas para verificar que el historial se conserva; no se implementan estadísticas.
 
+## 10.1 Pedidos, costes y lista de compra — primera versión
+
+- **NFC-15.** Mis bobinas e Inventario muestran un icono discreto de NFC con X roja solo en unidades sin ninguna etiqueta asociada. Filtro todas/con NFC/sin NFC, compatible con búsqueda, filtros y vistas lista/cuadrícula.
+- **PED-01.** Registro compartido por inventario de pedidos: descripción, cliente/destinatario, cantidad, precio por pieza, total calculado como cantidad × precio por pieza, notas y estado. No pedir fecha prevista ni coste de producción en el formulario. Los estados existentes siguen siendo compatibles; Entregado se muestra como Completado en verde, los estados en curso en amarillo y Cancelado en rojo. Conservar completados/cancelados en Historial; permitir edición sin borrado destructivo.
+- **PED-02.** Calculadora de costes del lote: gramos × €/kg ÷ 1000; horas × vatios ÷ 1000 × €/kWh; horas × tarifa de máquina; horas manuales × tarifa manual; extras. Mostrar desglose, total y coste por pieza. Tarifas aportadas por el usuario, sin valores de mercado ni impuestos/márgenes añadidos. Trasladar cantidad y coste redondeado a céntimos al crear pedido; el precio de venta se introduce aparte. Esta primera versión guarda el coste total, no las entradas de la calculadora.
+- **COM-01.** Carrito junto al alta de filamento en Catálogo abre la lista de compra compartida. Todos los miembros del mismo inventario ven y modifican los mismos pendientes. Se añaden desde las tarjetas de filamento; la lista permite cambiar cantidad, quitar y actualizar. El nombre se conserva como copia aunque el perfil cambie o se elimine. No se crean bobinas automáticamente. La interfaz de notas, artículos libres y comprados queda para una fase posterior.
+- **DAT-01.** Guardar pedidos/compras con control de versión, fecha y actor del servidor, RLS de miembros y registro transaccional de cambios. Sin escrituras offline ni datos remotos en almacenamiento persistente del navegador. La demo conserva los registros en una clave local separada. Migración aditiva; no repetir bootstrap ni reemplazar catálogo. Publicar una migración no equivale a aplicarla al Supabase real.
+
 ## 11. Futuro y fuera de alcance actual
 
 - Dispositivo ESP32 para registrar bobinas.
 - Migración y despliegue en NUC con Docker.
-- Lista de compra compartida vinculada al catálogo.
+- Automatización de compras y conexión con tiendas (la lista manual COM-01 ya está autorizada).
 - Representación visual más elaborada de colores y muestras.
 - Carretes reutilizables identificados con etiquetas propias.
 - Estadísticas y pantalla específica de historial.
@@ -260,6 +284,14 @@ El recorrido local está implementado. El 19/11/2026 el usuario autoriza conecta
 - Diseñar pantallas, acciones de retirada y posible restauración de unidades; restaurar no es todavía un requisito confirmado.
 
 ## 13. Registro de cambios
+
+2026-12-04: Editor de filamento con botón de muestra e icono, papelera a la izquierda de guardar y aviso cuando el perfil conserva bobinas asociadas.
+
+2026-12-04: Autorizados indicador/filtro sin NFC, Configuración en cabeceras, pestaña Pedidos con calculadora e historial y lista de compra desde Catálogo (NFC-15, NAV-05/08/10, PED-01/02, COM-01, DAT-01).
+
+2026-12-04: Eliminado subtítulo de etiqueta nueva y alineado símbolo NFC inferior derecho (UI-14). Indicador de bobinas sin NFC todavía pendiente de elegir.
+
+2026-12-04: Simplificados formularios y pantalla de etiqueta desconocida; autorizada simulación temporal web para revisión (UI-13, NFC-09, NFC-14).
 
 2026-12-04: Acordado flujo de versiones main/develop y ramas por tarea; publicación 1.0.0 con etiqueta v1.0.0 (REL-03).
 

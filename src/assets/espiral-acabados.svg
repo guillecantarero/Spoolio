@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="titulo" data-espiral="" data-acabado="normal" data-translucido="false">
+  <title id="titulo">Muestra helicoidal de filamento</title>
+  <style>
+  [data-espiral] .espiral-efecto,
+  [data-espiral] .espiral-damero { display: none; }
+  [data-espiral][data-translucido="true"] .espiral-damero { display: inline; }
+  [data-espiral][data-translucido="true"] .espiral-color { fill-opacity: .65; }
+
+  [data-espiral][data-acabado="cf"] .espiral-fibras { display: inline; stroke: #222830; }
+  [data-espiral][data-acabado="gf"] .espiral-fibras { display: inline; stroke: #E8F2F3; }
+  [data-espiral][data-acabado="wood"] .espiral-fibras { display: inline; stroke: white; stroke-opacity: .35; }
+
+  [data-espiral][data-acabado="marble"] .espiral-motas { display: inline; fill: black; }
+  [data-espiral][data-acabado="sparkle"] .espiral-motas { display: inline; fill: white; }
+  [data-espiral][data-acabado="galaxy"] .espiral-motas { display: inline; }
+  [data-espiral][data-acabado="galaxy"] .mota-cian { fill: #67E3FF; }
+  [data-espiral][data-acabado="galaxy"] .mota-menta { fill: #8DF3AA; }
+  [data-espiral][data-acabado="galaxy"] .mota-dorada { fill: #FFD371; }
+  [data-espiral][data-acabado="galaxy"] .mota-rosa { fill: #FF8BC8; }
+  [data-espiral][data-acabado="galaxy"] .mota-lila { fill: #BC9CFF; }
+
+  [data-espiral][data-acabado="silk"] .espiral-reflejo,
+  [data-espiral][data-acabado="metal"] .espiral-reflejo,
+  [data-espiral][data-acabado="glow"] .espiral-luz { display: inline; }
+  [data-espiral][data-acabado="metal"] .metal-sombra { stop-color: #17222D; }
+  [data-espiral][data-acabado="metal"] .metal-plata { stop-color: #E7E8E6; }
+  [data-espiral][data-acabado="metal"] .metal-blanco { stop-color: white; }
+  [data-espiral][data-acabado="metal"] .metal-a6 { stop-opacity: 0.06; }
+  [data-espiral][data-acabado="metal"] .metal-a14 { stop-opacity: 0.14; }
+  [data-espiral][data-acabado="metal"] .metal-a22 { stop-opacity: 0.22; }
+  [data-espiral][data-acabado="metal"] .metal-a24 { stop-opacity: 0.24; }
+  [data-espiral][data-acabado="metal"] .metal-a38 { stop-opacity: 0.38; }
+  [data-espiral][data-acabado="metal"] .metal-a39 { stop-opacity: 0.39; }
+  [data-espiral][data-acabado="metal"] .metal-a40 { stop-opacity: 0.4; }
+  [data-espiral][data-acabado="metal"] .metal-a56 { stop-opacity: 0.56; }
+  [data-espiral][data-acabado="metal"] .metal-a60 { stop-opacity: 0.6; }
+  [data-espiral][data-acabado="metal"] .metal-a93 { stop-opacity: 0.93; }
+</style>
+  <defs>
+    <!-- Sustituir los colores de estas paradas para recolorear el material. -->
+    <linearGradient id="material" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="205" y2="205">
+      <stop stop-color="#ED805C"/>
+      <stop offset="1" stop-color="#ED805C"/>
+    </linearGradient>
+    <linearGradient id="luz-cuerpo" x1="0" y1="0" x2="1" y2=".75">
+      <stop stop-color="#FFF" stop-opacity=".17"/>
+      <stop offset=".45" stop-color="#FFF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".10"/>
+    </linearGradient>
+    <linearGradient id="sombra-superior" gradientUnits="userSpaceOnUse" x1="87" y1="74" x2="132" y2="111">
+      <stop stop-color="#000" stop-opacity=".02"/>
+      <stop offset=".55" stop-color="#000" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".07"/>
+    </linearGradient>
+    <linearGradient id="sombra-inferior" gradientUnits="userSpaceOnUse" x1="103" y1="158" x2="149" y2="193">
+      <stop stop-color="#000" stop-opacity=".03"/>
+      <stop offset=".52" stop-color="#000" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".06"/>
+    </linearGradient>
+    <linearGradient id="brillo-superior" gradientUnits="userSpaceOnUse" x1="71" y1="78" x2="87" y2="96">
+      <stop stop-color="#FFF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFF" stop-opacity=".20"/>
+    </linearGradient>
+    <linearGradient id="brillo-inferior" gradientUnits="userSpaceOnUse" x1="149" y1="135" x2="166" y2="155">
+      <stop stop-color="#FFF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFF" stop-opacity=".17"/>
+    </linearGradient>
+    <pattern id="damero" width="14" height="14" patternUnits="userSpaceOnUse">
+      <rect width="14" height="14" fill="#FFF"/>
+      <path d="M0 0H7V7H0ZM7 7H14V14H7Z" fill="#C5CBD3"/>
+    </pattern>
+    <path id="contour" d="M84 30 C106 29 133 29 156 30 C179 46 200 68 205 87 C210 103 206 115 197 127 C207 142 207 157 198 171 C188 188 170 204 155 214 C135 215 105 215 85 214 C63 199 43 182 37 165 C32 151 36 138 45 126 C33 111 32 97 38 82 C46 63 66 44 84 30Z"/>
+    <clipPath id="silhouette">
+      <use href="#contour"/>
+    </clipPath>
+    <pattern id="textura-fibras" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(-7)">
+      <g class="espiral-fibras">
+        <path d="M22.89 40.28l2.83 -1.92M14.53 47.82l3.32 1.2M35.08 4.97l3.15 -1.74M39.95 23.94l3.35 -0.94M4.26 40.81l1.25 -3.21M13.03 24.02l3.65 1.93M17.21 39.3l3.25 -1.09M19.59 2.86l1.05 3.15M33.23 15.48l2.01 -2.14M28.61 38.91l2.48 -3.19M20.61 31.28l1.82 -2.71M41.09 12.85l3.82 2.54M13.75 32.85l3.36 -2.05M47.12 36.33l2.39 -2.5M6.39 13.9l1.83 -3.54M6.2 20.41l1.76 2.82M5.12 45.32l2.68 -0.88M37.82 57.02l3.26 -3.46M17.1 26.22l2.46 1.92M1.87 33.62l2.84 3.03M12.97 41.99l2.36 -2.37M37.08 28.61l1.9 1.58M23.1 16.78l2.9 -1.56M10.47 6.13l1.92 2.16M44.09 41.46l1.32 -2.09M49.72 25.4l2.86 -0.72M8.51 40.82l1.8 -4.38M48.48 6.63l3.58 1.46M3.98 54.99l3.51 -3.12M52.17 18.88l2.23 -3.84M45.74 53.45l1.42 -2.14M12.26 10.44l2.61 3.06M35.4 19.3l1.96 1.83M42.73 27.9l3.53 1.54M51.37 40.41l3.87 -2.99M53.97 7.32l3.33 -2.97M42.38 38.47l2.87 -3.75M51.73 14.94l2.51 -4.16M51.18 50.16l4.33 -1.45M3.31 16.68l3.81 -2.42M54.21 23.69l2.4 -1.68M23.56 24.84l1.47 -3.55M26.56 20.86l2.33 -1.35M18.87 46.22l1.46 -3.63M5.09 7.88l3.77 -0.96" fill="none" stroke-width="1.13" stroke-linecap="round"/>
+      </g>
+    </pattern>
+    <pattern id="textura-motas" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(-7)">
+      <g class="espiral-motas">
+        <path d="M26.04 18.4 27 17.86 28 18.34 28.04 19.36 27.07 19.9 26.07 19.42ZM49.2 36.63 48.3 36.93 47.6 36.3 47.79 35.37 48.69 35.08 49.4 35.71ZM49.55 42.4 49.2 41.43 50 40.69 51.14 40.91 51.49 41.88 50.69 42.62ZM20.67 20.93 20.92 20.32 21.68 20.19 22.2 20.67 21.95 21.28 21.19 21.41ZM55.29 42.39 55.97 41.81 56.88 42.04 57.11 42.84 56.44 43.42 55.52 43.19ZM22.48 31.95 22.1 32.98 21.03 33.16 20.34 32.31 20.72 31.28 21.79 31.1ZM18.35 44.66 19.01 44.52 19.49 44.92 19.3 45.45 18.64 45.59 18.17 45.19ZM27.76 25.68 29.13 25.37 30.11 26.32 29.71 27.56 28.33 27.87 27.35 26.92ZM9.63 3.96 9.94 3.01 10.92 2.8 11.59 3.54 11.29 4.49 10.3 4.7ZM41.49 37.56 41.52 37.01 42.11 36.76 42.67 37.05 42.64 37.6 42.05 37.86Z" class="mota-cian"/>
+        <path d="M51.97 30.24 50.9 29.59 51.05 28.5 52.25 28.06 53.32 28.71 53.17 29.8ZM15.11 49.44 14.29 49.11 14.19 48.31 14.91 47.82 15.74 48.15 15.84 48.96ZM15.09 36.83 14.59 36.27 14.8 35.54 15.51 35.37 16.01 35.93 15.8 36.65ZM55.14 8.47 56.1 8.88 56.15 9.75 55.24 10.22 54.28 9.82 54.23 8.95ZM40.04 31.02 40.52 31.71 40.11 32.44 39.23 32.47 38.75 31.79 39.16 31.06ZM50.76 27.05 49.31 27.15 48.5 25.99 49.14 24.73 50.59 24.64 51.39 25.8ZM35.33 29.17 34.71 29.4 34.21 28.98 34.32 28.35 34.94 28.13 35.44 28.54ZM12.47 38.67 12.13 39.62 11.13 39.8 10.48 39.03 10.82 38.09 11.82 37.91ZM34.57 14.84 35.91 14.68 36.76 15.54 36.26 16.57 34.92 16.73 34.07 15.87ZM24.51 12.91 25.81 12.69 26.68 13.61 26.23 14.76 24.93 14.98 24.07 14.06Z" class="mota-menta"/>
+        <path d="M7.46 42.36 8.62 42.73 8.87 43.87 7.94 44.64 6.78 44.27 6.54 43.13ZM49.04 21.02 49.3 19.94 50.33 19.63 51.09 20.42 50.82 21.5 49.8 21.81ZM26.06 36.52 26.96 36.96 27.01 37.94 26.16 38.47 25.25 38.02 25.2 37.04ZM32.92 53.24 34.19 52.53 35.48 53.21 35.49 54.6 34.22 55.31 32.93 54.63ZM13.66 15.92 13.07 15.41 13.24 14.66 13.99 14.42 14.58 14.94 14.41 15.69ZM45.28 9.89 45.96 9.23 46.96 9.41 47.29 10.25 46.6 10.91 45.6 10.73ZM34.74 4.27 34.02 4.25 33.68 3.66 34.06 3.1 34.78 3.12 35.12 3.71ZM24.91 53.07 25.08 52.53 25.76 52.38 26.27 52.76 26.1 53.3 25.42 53.45ZM18.99 27.47 18.29 27.94 17.48 27.64 17.38 26.86 18.07 26.39 18.88 26.7Z" class="mota-dorada"/>
+        <path d="M7.92 14.15 7.27 14.66 6.42 14.44 6.22 13.72 6.87 13.21 7.72 13.43ZM16.97 39.26 17.49 38.65 18.31 38.78 18.6 39.51 18.07 40.11 17.26 39.99ZM28.58 13.3 29.75 13.15 30.48 13.97 30.04 14.95 28.88 15.11 28.15 14.28ZM23.81 27.25 23.39 26.61 23.87 25.99 24.77 26.02 25.19 26.66 24.71 27.28ZM54.67 46.96 55.47 46.78 56.04 47.32 55.81 48.03 55.01 48.2 54.44 47.67ZM4.98 26.14 4.34 25.74 4.36 24.96 5.01 24.59 5.64 24.99 5.62 25.76ZM32.56 25.01 31.9 25.03 31.55 24.51 31.86 23.96 32.52 23.94 32.87 24.46ZM45.52 30.81 44.39 30.56 44.04 29.5 44.83 28.69 45.97 28.93 46.31 29.99ZM29.51 35.46 30.74 35.3 31.52 36.19 31.06 37.24 29.82 37.41 29.05 36.52Z" class="mota-rosa"/>
+        <path d="M6.94 36.14 7.76 36.49 7.81 37.27 7.04 37.7 6.22 37.35 6.17 36.57ZM55.38 51.2 56.64 51.64 56.78 52.74 55.67 53.39 54.42 52.94 54.27 51.85ZM52.02 4.09 52.6 4.92 52.06 5.76 50.95 5.78 50.37 4.96 50.91 4.11ZM20.91 7.98 20.54 6.73 21.41 5.78 22.65 6.07 23.02 7.32 22.15 8.27ZM26.9 42.5 27.88 42.28 28.59 42.92 28.32 43.79 27.33 44.01 26.62 43.37ZM11.89 24.82 11.9 23.92 12.67 23.47 13.43 23.94 13.42 24.84 12.65 25.28ZM8.26 54.56 8.68 55.54 8.09 56.41 7.07 56.3 6.65 55.33 7.25 54.46ZM46.57 23.78 47.07 24.33 46.8 24.98 46.02 25.1 45.52 24.55 45.8 23.9ZM14.22 6.85 15.24 6.95 15.64 7.71 15.02 8.36 14.01 8.26 13.61 7.51Z" class="mota-lila"/>
+      </g>
+    </pattern>
+    <radialGradient id="brillo-espiral" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="280" gradientTransform="translate(32 14) rotate(-49) scale(1.48 1)">
+      <stop offset="0" stop-color="#FFF" stop-opacity="0.03" class="metal-sombra metal-a39"/>
+      <stop offset="0.18" stop-color="#FFF" stop-opacity="0.04" class="metal-sombra metal-a14"/>
+      <stop offset="0.27" stop-color="#FFF" stop-opacity="0.33" class="metal-plata metal-a38"/>
+      <stop offset="0.31" stop-color="#FFF" stop-opacity="0.61" class="metal-blanco metal-a93"/>
+      <stop offset="0.37" stop-color="#FFF" stop-opacity="0.45" class="metal-plata metal-a56"/>
+      <stop offset="0.5" stop-color="#FFF" stop-opacity="0.11" class="metal-sombra metal-a24"/>
+      <stop offset="0.58" stop-color="#FFF" stop-opacity="0.01" class="metal-sombra metal-a60"/>
+      <stop offset="0.66" stop-color="#FFF" stop-opacity="0.05" class="metal-sombra metal-a22"/>
+      <stop offset="0.81" stop-color="#FFF" stop-opacity="0.22" class="metal-plata metal-a56"/>
+      <stop offset="0.91" stop-color="#FFF" stop-opacity="0.09" class="metal-sombra metal-a6"/>
+      <stop offset="1" stop-color="#FFF" stop-opacity="0.02" class="metal-sombra metal-a40"/>
+    </radialGradient>
+    <radialGradient id="luz-espiral" gradientUnits="userSpaceOnUse" cx="124" cy="109" r="109" gradientTransform="rotate(-27 124 109)">
+      <stop offset="0" stop-color="#fff" stop-opacity=".92"/>
+      <stop offset=".42" stop-color="#fff" stop-opacity=".74"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".05"/>
+    </radialGradient>
+  <!-- La máscara solo define la intensidad. El color procede del mismo relleno que el filamento. -->
+  <mask id="mascara-glow" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
+    <rect width="240" height="240" fill="url(#luz-espiral)"/>
+      <use href="#contour" fill="none" stroke="#fff" stroke-width="6" stroke-opacity=".10"/>
+      <use href="#contour" fill="none" stroke="#fff" stroke-width="3" stroke-opacity=".23"/>
+      <use href="#contour" fill="none" stroke="#fff" stroke-width="1.2" stroke-opacity=".58"/>
+  </mask>
+  <filter id="aclarar-glow" filterUnits="userSpaceOnUse" x="0" y="0" width="240" height="240" color-interpolation-filters="sRGB">
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.16 0.56 0.81 0.95 1"/>
+      <feFuncG type="table" tableValues="0.16 0.56 0.81 0.95 1"/>
+      <feFuncB type="table" tableValues="0.16 0.56 0.81 0.95 1"/>
+    </feComponentTransfer>
+  </filter>
+  </defs>
+  <g id="filamento" clip-path="url(#silhouette)">
+    <rect id="patron-translucido" width="240" height="240" fill="url(#damero)" display="none" class="espiral-damero"/>
+    <rect id="relleno-color" width="240" height="240" fill="url(#material)" fill-opacity="1" class="espiral-color"/>
+    <g id="acabado-fibras" class="espiral-efecto espiral-fibras">
+      <rect width="240" height="240" fill="url(#textura-fibras)" stroke="none"/>
+    </g>
+    <g id="acabado-motas" class="espiral-efecto espiral-motas" opacity=".91">
+      <rect width="240" height="240" fill="url(#textura-motas)"/>
+    </g>
+    <g id="acabado-reflejo" class="espiral-efecto espiral-reflejo">
+      <rect width="240" height="240" fill="url(#brillo-espiral)"/>
+    </g>
+    <g id="acabado-glow" class="espiral-efecto espiral-luz">
+    <rect x="0" y="0" width="240" height="240" fill="#000" fill-opacity=".09"/>
+    <rect x="0" y="0" width="240" height="240" fill="url(#material)" filter="url(#aclarar-glow)" mask="url(#mascara-glow)"/>
+  </g>
+    <use href="#contour" fill="url(#luz-cuerpo)"/>
+    <g id="relieves">
+      <path d="M137 28 C163 59 124 88 86 112 C56 131 29 149 38 174 C20 149 30 130 57 110 C92 85 142 57 119 28Z" fill="url(#sombra-superior)"/>
+      <path d="M113 28 C137 52 98 80 67 102 C49 115 38 125 39 139 C32 126 42 112 60 98 C89 75 122 52 106 28Z" fill="url(#brillo-superior)"/>
+      <path d="M194 67 C210 99 177 125 142 148 C110 169 76 191 85 214 L103 218 C89 195 122 179 157 156 C194 132 221 107 207 83Z" fill="url(#sombra-inferior)"/>
+      <path d="M185 66 C201 96 168 120 134 142 C101 164 70 186 78 207 L86 215 C76 192 108 171 143 148 C179 124 209 100 191 72Z" fill="url(#brillo-inferior)"/>
+      <path d="M83 31 Q119 28 157 31" fill="none" stroke="#FFF" stroke-opacity=".25" stroke-width=".7"/>
+    </g>
+  </g>
+  <use href="#contour" fill="none" stroke="#7D4636" stroke-opacity=".28" stroke-width=".65" stroke-linejoin="round"/>
+</svg>
