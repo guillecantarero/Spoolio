@@ -1,5 +1,11 @@
 # Spoolio
 
+## Versión 1.1.2
+
+Configuración neutra en ambos temas, aviso al agotar la última bobina con opción de añadirla a la cesta, existencias activas visibles en la lista de compra e indicador naranja en los filamentos añadidos. Android queda fijado en vertical. APK local: `artifacts/Spoolio-1.1.2.apk` (`versionCode 8`).
+
+Verificación: 45 pruebas unitarias, 24 pruebas de interfaz y compilación Android correctas. APK firmada con el mismo certificado que la 1.1.1. Pendiente de prueba física en el teléfono. La migración de marcas sigue pendiente de aplicar en Supabase.
+
 ## Versión 1.1.1
 
 Corrección de los títulos obligatorios del formulario y del tamaño de los iconos de bobina en Inventario y Mis bobinas. La APK local se genera en `artifacts/Spoolio-1.1.1.apk`; Android usa `versionCode 7` para actualizar la 1.1.0.
