@@ -1,9 +1,9 @@
 # Instrucciones para trabajar en Spoolio
 
-## Cambios en desarrollo — 10/12/2026
+## Entrega 1.1.2 — 10/12/2026
 
 - Configuración usa colores neutros en ambos temas. La retirada por agotamiento de la última bobina activa ofrece añadir una unidad a la cesta o continuar sin añadir; la cesta muestra el número de bobinas activas. El carrito de cada filamento se vuelve naranja cuando tiene cantidad. Android declara orientación vertical.
-- Estos cambios aún no tienen versión APK ni etiqueta de entrega. No incrementar versión ni generar APK sin petición del usuario.
+- El usuario pidió generar la APK 1.1.2 y publicar la entrega en Git. `feature/ajustes-compra-portrait` se integra en `develop` y la entrega final se etiqueta `v1.1.2` en `main`. Android usa `versionCode 8`.
 
 
 ## Fix 1.1.1 — 09/12/2026

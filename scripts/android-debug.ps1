@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
 Push-Location $projectRoot
 try {
-    $portableJdk = Get-ChildItem '.android-tools/jdk' -Directory -ErrorAction SilentlyContinue | Select-Object -First 1
+    $portableJdk = Get-ChildItem '.android-tools' -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^jdk-\d+' } | Sort-Object Name -Descending | Select-Object -First 1
     if ($portableJdk) { $env:JAVA_HOME = $portableJdk.FullName }
     if (Test-Path '.android-tools/sdk') {
         $sdkPath = (Resolve-Path '.android-tools/sdk').Path.Replace('\', '/')

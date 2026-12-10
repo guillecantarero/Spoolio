@@ -1,11 +1,12 @@
 # Historial de versiones
 
-## En desarrollo
+## 1.1.2 — 2026-12-10
 
 - Configuración usa los colores neutros de cada tema.
 - Aviso al agotar la última bobina, con opción de añadirla a la compra.
 - La cesta muestra las bobinas activas y las tarjetas indican visualmente cuándo un filamento está añadido.
 - La actividad Android queda fijada en vertical.
+- Android `versionCode 8`; compatible como actualización de la APK 1.1.1.
 
 
 ## 1.1.1 — 2026-12-09
