@@ -47,6 +47,7 @@ test('recorrido completo local, persistencia y vista móvil', async ({ page }) =
   await page.getByRole('button', { name: /Aurora de prueba/ }).click();
   await page.getByRole('button', { name: 'Retirar bobina', exact: true }).click();
   await page.getByRole('button', { name: 'Confirmar retirada' }).click();
+  await page.getByRole('button', { name: 'Retirar sin añadir' }).click();
   await expect(page.getByRole('button', { name: /Aurora de prueba/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Catálogo', exact: false }).click();
   await expect(page.getByRole('heading', { name: 'Aurora de prueba' })).toBeVisible();
