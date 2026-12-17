@@ -1,22 +1,58 @@
-# Integración de los cambios en Supabase
+# Registro de migraciones y estado remoto
 
-**Aplicado el 9/12/2026.** El usuario ejecutó el archivo consolidado y volvió a consultar el estado: los siete indicadores son `true`. Una verificación adicional desde la API pública encontró las cuatro RPC nuevas; todas respondieron `42501` sin sesión, como corresponde a funciones privadas. Este documento conserva el orden histórico de aplicación. No ejecutar de nuevo los SQL. Quedan pendientes las pruebas funcionales con cuentas autenticadas y NFC físico.
+Revisado: 17/12/2026. Fuente única del estado de aplicación confirmado en el Supabase existente. No confundir esquema definido en Git con esquema desplegado. No se ha consultado el servidor durante esta reorganización documental.
 
-La aplicación local ya usa los nuevos campos. La configuración de este equipo contiene la URL y la clave pública de Supabase, suficientes para comprobar la salud del servicio, pero no para ejecutar cambios de esquema. El 9/12/2026, el usuario ejecutó [verificar-estado.sql](../supabase/verificar-estado.sql) en el SQL Editor del proyecto correcto: `esquema_inicial=true` y los otros seis indicadores `false`.
+## Migraciones versionadas
 
-Para ese estado exacto se ha preparado [aplicar-pendientes-20261209.sql](../supabase/aplicar-pendientes-20261209.sql), que concatena las cuatro migraciones del apartado siguiente en orden. Se probó el archivo completo en PostgreSQL local. Puede ejecutarse como un único bloque en el SQL Editor. Si se aplica alguna migración por separado antes, no ejecutar después el archivo completo: consultar de nuevo el estado y aplicar solo las pendientes.
+| Archivo en supabase/migrations | Estado remoto registrado | Fecha / evidencia | Dependencia |
+| --- | --- | --- | --- |
+| `202611190001_spoolio.sql` | Aplicada, confirmada | 19/11/2026: usuario confirmó esquema, cuentas y membresía; salud remota comprobada. | Supabase Auth. |
+| `202611190002_sync.sql` | Aplicada, confirmada | 09/12/2026: bloque consolidado ejecutado por el usuario; siete indicadores true. | Esquema inicial. |
+| `202612040001_work.sql` | Aplicada, confirmada | Misma confirmación del 09/12/2026. | Esquema inicial. |
+| `202612090001_unlink_nfc.sql` | Aplicada, confirmada | Misma confirmación y RPC privada rechaza sesión ausente. | Inicial + sincronización. |
+| `202612090002_filament_finishes.sql` | Aplicada, confirmada | Misma confirmación del 09/12/2026. | Inicial + sincronización. |
+| `202612090003_brands.sql` | Aplicación no confirmada; tratar como pendiente de verificar | Última nota de entrega la deja pendiente. No hay confirmación posterior registrada. | Inicial; perfil Guillermo inequívoco para inicializar administrador. Seguir orden cronológico completo. |
+| `202612170001_retired_spools.sql` | Aplicación no confirmada; tratar como pendiente de verificar | 17/12/2026: SQL entregado e instrucciones dadas; el usuario preguntó cómo ejecutarlo, pero aún no confirmó resultado. | Inicial + sincronización. |
 
-## Orden de aplicación
+Las dos últimas están implementadas/probadas localmente; eso no certifica el despliegue. Antes de ejecutar, comprobar que no se aplicaron desde otro PC. No repetir migraciones ya aplicadas.
 
-Cada archivo se ejecuta una sola vez en el SQL Editor, únicamente si su indicador en la consulta de estado es `false`:
+## Comprobar sin modificar datos
 
-1. `supabase/migrations/202611190002_sync.sql` → `sincronizacion`. Añade revisiones y sincronización; conserva las RPC antiguas.
-2. `supabase/migrations/202612040001_work.sql` → `pedidos_y_compra`. Añade las tablas y RPC de pedidos, calculadora asociada al pedido y lista de compra. Estos módulos siguen en desarrollo; el esquema es aditivo.
-3. `supabase/migrations/202612090001_unlink_nfc.sql` → `retirar_nfc`. Permite desasociar UID con versión esperada e historial.
-4. `supabase/migrations/202612090002_filament_finishes.sql` → `acabados`, `columna_acabados` y `columna_color_acabado`. Guarda un acabado y el color de Mármol/Sparkle; comparte acabado, color y translucidez entre perfiles de la misma marca, material y variante.
+El [verificador histórico](../supabase/verificar-estado.sql) comprueba siete objetos/indicadores del bloque aplicado el 09/12. Para las incorporaciones posteriores puede ejecutarse esta consulta de solo lectura en SQL Editor:
 
-El esquema inicial y la carga original del catálogo ya existen. No volver a ejecutar `202611190001_spoolio.sql`, el bootstrap ni el reemplazo del catálogo. Ninguno de los cuatro archivos pendientes borra bobinas, perfiles, pedidos o historial.
+```sql
+select
+  to_regclass('public.sp_brands') is not null as tabla_marcas,
+  to_regclass('public.sp_brand_managers') is not null as administradores_marcas,
+  to_regprocedure('public.sp_brand_read(uuid)') is not null as lectura_marcas,
+  to_regprocedure('public.sp_brand_add(uuid,text)') is not null as alta_marcas,
+  exists (
+    select 1 from pg_trigger
+    where tgrelid = to_regclass('public.sp_filaments')
+      and tgname = 'sp_filament_brand_check' and not tgisinternal
+  ) as trigger_marcas,
+  to_regprocedure('public.sp_retired_spool(uuid,uuid,integer,text,jsonb)') is not null
+    as recuperar_eliminar_bobinas;
+```
 
-## Verificación posterior
+La existencia de objetos es una comprobación parcial: no verifica sus cuerpos, permisos ni el recorrido con cuentas reales. Si los resultados son parciales o contradicen el registro, inspeccionar antes de ejecutar; no repetir un archivo a ciegas. Registrar la evidencia nueva y las pruebas funcionales por separado.
 
-Ejecutar otra vez `supabase/verificar-estado.sql`: todos los indicadores deben ser `true`. En la app conectada, comprobar con una cuenta autorizada: guardar un filamento Mármol con color propio y verlo en otro color de la misma familia; retirar una etiqueta NFC y volver a escanearla; crear un elemento de compra y un pedido. Las escrituras de pedidos y compras esperan confirmación del servidor. La APK no se genera en este paso.
+## Otros SQL: no son migraciones nuevas
+
+| Archivo | Uso / estado |
+| --- | --- |
+| `supabase/aplicar-pendientes-20261209.sql` | Consolidado histórico de sync/work/unlink/finishes, ya ejecutado. No ejecutar de nuevo ni después de aplicar sus archivos individuales. |
+| `supabase/bootstrap.example.sql` | Ejemplo de membresía/ubicaciones para una instalación nueva. No recrear cuentas/miembros del inventario existente. |
+| `supabase/catalog/01-reemplazar-pruebas-catalogo.sql` | Reemplazo destructivo autorizado solo para los datos de prueba de entonces; carga confirmada 19/11/2026. No repetir. |
+| `supabase/catalog/02-previsualizar-acabados.sql` | Consulta para revisar asignaciones de acabados. |
+| `supabase/catalog/02-asignar-acabados-existentes.sql` | Mantenimiento incremental de datos; probado localmente, aplicación remota no confirmada en este registro. Revisar previsualización antes de usarlo. |
+
+## Aplicar y registrar
+
+1. Revisar [BASE_DE_DATOS](BASE_DE_DATOS.md), dependencias y estado del proyecto correcto. No usar la clave pública para administrar el esquema.
+2. Aplicar solo el archivo pendiente pertinente, una vez, mediante el canal administrativo autorizado. Cada migración está dentro de una transacción.
+3. Registrar archivo exacto, fecha, entorno, quién confirmó o qué consulta se comprobó y resultado. No registrar credenciales ni datos personales de la consulta.
+4. Separar «aplicada» de «validada funcionalmente»: probar con miembros autorizados, conflicto de versión y rechazo sin membresía según el cambio.
+5. Actualizar esta tabla y ESTADO_ACTUAL; incluirlos con el código en el commit que se comparte entre equipos.
+
+La función de bobinas retiradas no elimina nada al crearla: actúa solo ante recuperación/borrado explícito. No configura cron ni purga automática. Muestra en ficha y total de cobro no necesitan migración.

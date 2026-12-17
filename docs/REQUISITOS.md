@@ -8,9 +8,9 @@ El editor de filamentos sigue este orden: marca/material, variante y botón de m
 
 Los campos obligatorios del editor muestran un asterisco rojo; los opcionales no llevan texto adicional. Los nombres visibles de los acabados `sparkle`, `silk` y `glow` son Sparkle, Silk y Glow. Galaxy conserva sus motas; Sparkle tiene menos destellos y más grandes; Mármol utiliza vetas. CF, GF y Madera emplean patrones diferentes, con fibras de carbono gris oscuro y fibras de vidrio gris claro. La integración remota de estos cambios y de NFC, pedidos y compra se documenta en `docs/MIGRACIONES_PENDIENTES.md`.
 
-Estado: entrega 1.0.0 conectada, con APK local generada; NFC confirmado en Pixel en una versión anterior y validación física de 1.0.0 pendiente. Integración Supabase implementada; esquema y cuentas confirmados por el usuario, salud remota comprobada y operaciones autenticadas pendientes de validación.
+Estado de entregas, desarrollo y validación: consultar [ESTADO_ACTUAL.md](ESTADO_ACTUAL.md). Este documento conserva las decisiones de negocio; las referencias a entregas anteriores en requisitos REL son decisiones históricas, no la versión instalada actual.
 
-Última actualización: 4 de diciembre de 2026.
+Última actualización: 17 de diciembre de 2026.
 
 Este documento recoge las decisiones del usuario y los requisitos del documento inicial que siguen vigentes. Las aclaraciones posteriores prevalecen sobre el texto inicial. Se actualizará conforme se acuerden nuevos requisitos; las cuestiones pendientes no son decisiones cerradas.
 
@@ -82,6 +82,7 @@ Este documento recoge las decisiones del usuario y los requisitos del documento 
 - **UI-10.** Los símbolos de los botones tienen fondo transparente, incluidos los superpuestos de lápiz, papelera y añadir. Conservar los SVG y el fondo propio del botón.
 
 - **UI-09.** El editor de bobinas permite buscar y seleccionar perfiles por ambos idiomas, marca y material; cambiar el perfil registra la edición. El selector es una lista siempre visible con la hélice del catálogo, nombre, marca y material, con altura para tres filas y desplazamiento vertical; el buscador filtra la lista y seleccionar no la cierra. La vista previa no muestra texto opaco/translúcido. La ubicación se omite al editar y se cambia desde la ficha; se conserva en el alta. Formato mediante botón SVG neutro que muestra el formato contrario al actual (el destino al pulsarlo) y alterna carrete/refill; la vista previa conserva el formato actual. Cantidad mediante deslizador de cuatro posiciones con puntos y los niveles aproximados acordados. El deslizador y su punto activo usan la misma escala del inventario: 100 verde, 75 verde amarillento, 50 ámbar y 25 rojo.
+- **UI-17.** Inventario y Mis bobinas alternan cuadrícula/lista con un único botón: cuatro cuadrados en vista cuadrícula y líneas horizontales en vista lista. El nombre accesible indica la acción contraria. Conservar la preferencia local.
 - **TEC-09.** Agrupar cambios en PC/web y generar una APK solo cuando el usuario lo solicite explícitamente.
 
 - **UI-08.** En la ficha, editar se representa con bobina neutra y lápiz; retirar con carrete vacío y papelera, sin textos visibles pero con etiquetas accesibles. Retirar conserva la confirmación. El botón de ubicación usa bobina y nombre actual, y permite elegir otra ubicación.
@@ -90,7 +91,8 @@ Este documento recoge las decisiones del usuario y los requisitos del documento 
 
 - **UI-06.** El título de cada pestaña usa su color de acento. Los números y textos de los contadores usan azul para «Contigo» y verde para «Total en inventario», independientemente de la pestaña. Mantener contraste legible en ambos temas.
 
-- **ORD-01.** Inventario y Mis bobinas incluyen un desplegable directo «Ordenar» (sin panel intermedio): nombre A–Z/Z–A, marca, material, ubicación, menor cantidad y más recientes. La opción Ubicación solo se ofrece en Inventario; en Mis bobinas se usa Nombre si estaba seleccionada Ubicación. Guardar la preferencia local. Mantener siempre contiguas las unidades del mismo perfil del catálogo (también montadas/refill). Ordenar grupos completos: menor cantidad por su unidad menos llena, recientes por su alta más reciente y ubicación por su primera ubicación alfabética; luego ordenar unidades dentro del grupo. Los filtros se aplican antes de agrupar.
+- **ORD-01.** Inventario y Mis bobinas incluyen un botón compacto con icono según la ordenación y desplegable de nombre A–Z/Z–A, marca, material, ubicación, menor cantidad y más recientes. Nombre es el orden predeterminado. Ubicación solo se ofrece en Inventario; en Mis bobinas se usa Nombre si estaba seleccionada Ubicación. Guardar la preferencia local. Por nombre, marca y material, mantener contiguas las unidades del mismo perfil (también montadas/refill). Por ubicación, ordenar primero ubicaciones y después agrupar perfiles dentro de cada una. Cantidad y recientes conservan el orden por grupos completos según su unidad menos llena o alta más reciente. Aplicar filtros antes de ordenar.
+- **FIL-01.** Un botón de embudo abre una ventana de filtros combinables: marca, material, variante (incluida sin variante), muestra hecha/pendiente; para unidades, también con/sin etiqueta NFC y montada en carrete/refill. Inventario añade ubicación; Mis bobinas conserva la ubicación del usuario. Catálogo filtra perfiles, sin atributos de unidades. Cada campo elige un valor y todos los campos se combinan con la búsqueda. Mostrar número de filtros activos y resultados, permitir limpiar; conservar al cerrar la ventana y reiniciar al cambiar de pestaña.
 
 - **UI-14.** La pantalla de etiqueta nueva no muestra subtítulo bajo el encabezado. En el botón central de navegación, el símbolo NFC se superpone abajo a la derecha de la bobina, coherente con los demás iconos compuestos.
 
@@ -101,7 +103,7 @@ Este documento recoge las decisiones del usuario y los requisitos del documento 
 
 - **REL-02.** La entrega 1.0 se instala como segunda app con identidad y firma independientes. Icono inspirado en la bobina SVG con pocos colores. Sustituye la exigencia de firma anterior de REL-01 para esta entrega.
 
-- **ORD-02.** Catálogo incluye selector directo de orden por nombre A–Z/Z–A, fabricante, material y variante. Guardar su preferencia independientemente del orden de bobinas. Aplicar búsqueda y filtros antes de ordenar; nombres según idioma seleccionado, con desempate estable.
+- **ORD-02.** Catálogo incluye botón compacto con icono y desplegable de orden por nombre A–Z/Z–A, fabricante, material y variante. Guardar su preferencia independientemente del orden de bobinas. Aplicar búsqueda y filtros antes de ordenar; nombres según idioma seleccionado, con desempate estable.
 - **PERF-01.** Cargar las tarjetas del catálogo progresivamente al acercarse a la zona visible, sin cambiar los SVG aprobados. Reutilizar cálculos de filtros, cantidades y ordenación.
 - **PERF-02.** Mostrar la última copia local de los datos remotos mientras se actualiza, separada por proyecto, cuenta e inventario. Eliminarla al cerrar sesión o recibir denegación de acceso; indicar datos posiblemente desactualizados si falla la actualización. No habilitar escrituras offline.
 - **PERF-03.** Sincronizar por revisiones independientes de catálogo, inventario y personas/ubicaciones. Conservar comprobación periódica y al recuperar el foco, sin volver a descargar conjuntos sin cambios. Primera consulta resuelve inventario y datos juntos. Historial solicitado al abrir una ficha, excluido de la carga inicial y la caché persistente.
@@ -157,6 +159,10 @@ Este documento recoge las decisiones del usuario y los requisitos del documento 
 - **BOB-07.** Conservar fecha de retirada, usuario que la realizó y motivo, además de los datos y movimientos anteriores.
 - **BOB-08.** Distinguir el agotamiento de otras retiradas manuales. Los controles concretos de la interfaz están pendientes.
 
+- **BOB-09.** Desde Configuración → Unidades retiradas → ficha, permitir recuperar una bobina retirada por error. Mantener ID, perfil, ubicación, formato, cantidad, NFC e historial; limpiar los datos de retirada actuales y registrar la recuperación con fecha y actor. Se puede corregir ubicación/cantidad después. No confundir recuperación con una nueva carga (BOB-05).
+- **BOB-10.** Permitir eliminar definitivamente una unidad retirada, con confirmación explícita que indique que se borran unidad, historial y asociaciones NFC. Las etiquetas quedan disponibles; se conserva el catálogo y su muestra. No permitir eliminar unidades activas. Esta decisión sustituye la conservación obligatoria de BOB-07/HIS-08/NFC-11 solo cuando se confirma esta eliminación. Comprobar versión y permisos de forma transaccional.
+- **BOB-11.** Mostrar bajo el ID de la unidad el icono de muestra reutilizado del editor de filamentos y su estado hecho/pendiente. Solo lectura; se consulta el perfil asociado, sin duplicar el dato en la bobina.
+
 ## 6. Identificación NFC
 
 - **NFC-01.** Leer únicamente el UID de las etiquetas originales Bambu Lab. No descifrar su memoria ni escribir en ellas.
@@ -187,7 +193,7 @@ Este documento recoge las decisiones del usuario y los requisitos del documento 
 
 ## 8. Modelo de datos de referencia
 
-Esquema implementado en supabase/migrations/202611190001_spoolio.sql; aplicado al proyecto según confirmación del usuario; comprobación remota de salud correcta. Los nombres pueden adaptarse a convenciones técnicas sin cambiar su significado.
+Modelo conceptual del inventario. La referencia técnica completa y vigente está en [BASE_DE_DATOS.md](BASE_DE_DATOS.md), y la aplicación real de cada cambio en [MIGRACIONES_PENDIENTES.md](MIGRACIONES_PENDIENTES.md). Las cuentas se almacenan en Supabase Auth y su pertenencia/nombre visible en sp_members; el diagrama conceptual no implica una tabla separada de perfiles de usuario.
 
 | Entidad | Función |
 | --- | --- |
@@ -221,6 +227,10 @@ erDiagram
 Las relaciones entre entidades deben pertenecer al mismo inventario. Aplicar esta regla en la base de datos, no solo en la interfaz.
 
 ## 9. Tecnología, entregables y validación
+
+- **DOC-01.** Mantener documentación actual por áreas en el repositorio, accesible desde `docs/README.md`: estado, base de datos, migraciones desplegadas, arquitectura, catálogo/inventario, pedidos/compras, Android/NFC, operación y preparación de equipos. Actualizarla junto a cada cambio para permitir continuidad entre equipos y agentes sin depender del chat.
+- **DOC-02.** Separar implementación, despliegue confirmado, validación y propuestas. Registrar aplicación de migraciones con fecha/evidencia; no inferirla de un commit, prueba local o pregunta del usuario. Mantener documentos vigentes coherentes y conservar las notas sustituidas como histórico. Incluir código y documentación en el mismo commit al compartir una tarea.
+
 
 - **REL-03.** Publicar 1.0.0 en main con etiqueta v1.0.0. Reservar main para versiones finales y develop para integración y pruebas; crear ramas por funcionalidad o corrección, compartidas entre equipos. Procedimiento en docs/VERSIONES.md.
 
@@ -258,6 +268,7 @@ El recorrido local está implementado. El 19/11/2026 el usuario autoriza conecta
 
 - **NFC-15.** Mis bobinas e Inventario muestran un icono discreto de NFC con X roja solo en unidades sin ninguna etiqueta asociada. Filtro todas/con NFC/sin NFC, compatible con búsqueda, filtros y vistas lista/cuadrícula.
 - **PED-01.** Registro compartido por inventario de pedidos: descripción, cliente/destinatario, cantidad, precio por pieza, total calculado como cantidad × precio por pieza, notas y estado. No pedir fecha prevista ni coste de producción en el formulario. Los estados existentes siguen siendo compatibles; Entregado se muestra como Completado en verde, los estados en curso en amarillo y Cancelado en rojo. Conservar completados/cancelados en Historial; permitir edición sin borrado destructivo.
+- **PED-03.** Mostrar arriba de Pedidos el total pendiente de cobro: suma de cantidad × precio por pieza de todos los pedidos en curso, excluyendo Completado (Entregado) y Cancelado. Independiente de búsqueda y vista; no añadir marca de cobrado ni pagos parciales. Completado basta para excluirlo del pendiente, según decisión del usuario del 17/12/2026.
 - **PED-02.** Calculadora de costes del lote: gramos × €/kg ÷ 1000; horas × vatios ÷ 1000 × €/kWh; horas × tarifa de máquina; horas manuales × tarifa manual; extras. Mostrar desglose, total y coste por pieza. Tarifas aportadas por el usuario, sin valores de mercado ni impuestos/márgenes añadidos. Trasladar cantidad y coste redondeado a céntimos al crear pedido; el precio de venta se introduce aparte. Esta primera versión guarda el coste total, no las entradas de la calculadora.
 - **COM-01.** Carrito junto al alta de filamento en Catálogo abre la lista de compra compartida. Todos los miembros del mismo inventario ven y modifican los mismos pendientes. Se añaden desde las tarjetas de filamento; el carrito de la tarjeta se vuelve naranja y la cantidad adopta el color del texto del tema. La lista muestra también cuántas bobinas activas hay de cada filamento y permite cambiar cantidad, quitar y actualizar. El nombre se conserva como copia aunque el perfil cambie o se elimine. No se crean bobinas automáticamente. La interfaz de notas, artículos libres y comprados queda para una fase posterior.
 - **COM-02.** Al retirar por agotamiento la última bobina activa de un filamento, advertir que no quedan existencias y ofrecer dos acciones con iconos: añadir una unidad a la lista de la compra y retirar, o retirar sin añadir. Si quedan otras bobinas o el motivo no es agotamiento, conservar la confirmación normal.
@@ -283,9 +294,19 @@ El recorrido local está implementado. El 19/11/2026 el usuario autoriza conecta
 - Validar operaciones autenticadas en Supabase; preparar herramientas Android y firma en el equipo de casa.
 - Elegir dependencias tras verificar su compatibilidad.
 - Completar los 17 perfiles pendientes del catálogo (el SQL inicial ya está cargado según el usuario); mantenimiento posterior mediante cargas incrementales.
-- Diseñar pantallas, acciones de retirada y posible restauración de unidades; restaurar no es todavía un requisito confirmado.
+- Propuesta pendiente: eliminar automáticamente las bobinas a los 30 días de su retirada. No activar ni programar sin cerrar esta decisión.
+- La selección de varios valores dentro de un mismo campo de filtro no forma parte del alcance confirmado; los distintos campos sí se combinan (FIL-01).
 
 ## 13. Registro de cambios
+
+2026-12-17: Confirmado botón único de vista con cuatro cuadrados en cuadrícula y líneas en lista (UI-17). Autorizadas generación de APK y publicación Git de la entrega 1.2.0 / versionCode 9.
+
+
+2026-12-17: Confirmados filtros combinables, ventana única y botón de orden con iconos (FIL-01, ORD-01/02). Ubicación pasa a tener prioridad sobre la agrupación global por perfil; se agrupa dentro de cada ubicación. Sustituye el aplazamiento anterior de filtros.
+
+2026-12-17: Confirmada documentación mantenida por áreas y continuidad entre equipos/agentes (DOC-01/02). Índice, estado vigente, mapa técnico de base de datos y arquitectura; registro remoto separado y notas antiguas archivadas.
+
+2026-12-17: Confirmadas recuperación y eliminación definitiva de unidades retiradas (BOB-09/10), muestra de solo lectura bajo ID (BOB-11) y total pendiente arriba en Pedidos sin estado de cobro adicional (PED-03). Borrado automático a 30 días solo propuesto; filtros avanzados aplazados para diseño conjunto.
 
 2026-12-04: Editor de filamento con botón de muestra e icono, papelera a la izquierda de guardar y aviso cuando el perfil conserva bobinas asociadas.
 

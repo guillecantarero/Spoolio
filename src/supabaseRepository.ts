@@ -123,6 +123,12 @@ export class SupabaseRepository implements Repository {
   async execute(command: Command, _actorId: string, expected?: Filament | null): Promise<State> { return this.serial(async () => {
     // Always wait for the server transaction; there is no offline write queue.
     if (!this.inventoryId) throw new Error('Espera a que se conecte el inventario.');
+    if (command.type === 'restoreSpool' || command.type === 'deleteSpool') {
+      const { data, error } = await this.client.rpc('sp_retired_spool', { p_inventory: this.inventoryId, p_spool: command.id, p_version: command.version, p_action: command.type, p_known: this.modern ? this.revisions : null });
+      if (this.missing(error)) throw new Error('Falta aplicar la migración 202612170001_retired_spools.sql en Supabase para recuperar o eliminar bobinas.');
+      if (error) throw this.failure(error);
+      return this.accept(data, this.modern);
+    }
     if (command.type === 'unlinkNfc') {
       const { data, error } = await this.client.rpc('sp_unlink_nfc', { p_inventory: this.inventoryId, p_spool: command.id, p_version: command.version, p_uid: command.uid, p_known: this.modern ? this.revisions : null });
       if (error) throw this.failure(error);

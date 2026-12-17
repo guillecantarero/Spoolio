@@ -25,10 +25,11 @@ test('catálogo completo: coste de apertura y acceso al último perfil', async (
   expect(await page.locator('.catalog-card').count()).toBeLessThan(30);
   await page.locator('.deferred-card').last().scrollIntoViewIfNeeded();
   await expect(page.locator('.deferred-card').last().locator('.catalog-card')).toBeVisible();
-  await page.getByLabel('Ordenar filamentos por').selectOption('brand');
+  await page.getByLabel('Ordenar filamentos', { exact: true }).click();
+  await page.getByRole('button', { name: 'Fabricante · A–Z', exact: true }).click();
   await page.reload();
   await page.getByRole('button', { name: /Entrar como Mi perfil/ }).click();
   await page.getByRole('navigation').getByRole('button', { name: 'Catálogo', exact: true }).click();
-  await expect(page.getByLabel('Ordenar filamentos por')).toHaveValue('brand');
+  await expect(page.getByLabel('Ordenar filamentos', { exact: true })).toHaveAttribute('title', /Fabricante/);
   await page.screenshot({ path: 'test-results/catalog-mobile.png' });
 });

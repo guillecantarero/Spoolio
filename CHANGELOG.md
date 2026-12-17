@@ -1,5 +1,19 @@
 # Historial de versiones
 
+## 1.2.0 — 2026-12-17
+
+- Filtros combinables, ordenación compacta y agrupación por ubicación.
+- Botón único para alternar cuadrícula/lista con iconos SVG.
+
+- Documentación actual por áreas con índice, esquema SQL completo, arquitectura, estado de despliegue y reglas de actualización para agentes/equipos. Notas antiguas conservadas como histórico.
+
+- Recuperar unidades retiradas conservando ID, ubicación, cantidad, NFC e historial.
+- Eliminación definitiva con confirmación: borra unidad/historial y libera NFC, conservando el catálogo.
+- Muestra de solo lectura debajo del ID de bobina, con el icono del editor de filamentos.
+- Total pendiente de cobro arriba de Pedidos; excluye completados/cancelados, independiente de la búsqueda.
+- Migración aditiva de bobinas retiradas pendiente de confirmación de aplicación remota. Android `versionCode 9`.
+
+
 ## 1.1.2 — 2026-12-10
 
 - Configuración usa los colores neutros de cada tema.
@@ -37,3 +51,9 @@
 Pendiente según los registros del proyecto: prueba física de esta APK en Pixel, recorrido autenticado real entre dispositivos y confirmación de aplicación de la migración `202611190002_sync.sql`. La publicación no ejecuta migraciones ni reemplaza datos remotos. APK y firma conservadas fuera de Git.
 
 Validación de publicación: build correcto, 38 pruebas unitarias y 16 E2E correctas. Pendientes de mantenimiento: avisos de npm audit en dependencias de desarrollo de Capacitor (cross-spawn crítico y tar alto), detallados en docs/VALIDACION.md.
+
+### Filtros y orden web — 17/12/2026
+
+- Ventana de filtros combinables para catálogo y bobinas, con limpieza y total de coincidencias.
+- Botón de embudo y desplegable compacto de orden con iconos según criterio.
+- Orden por ubicación reúne primero cada ubicación y agrupa perfiles dentro de ella. Sin migración SQL ni nueva APK.

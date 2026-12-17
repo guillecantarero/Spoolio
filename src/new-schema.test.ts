@@ -15,6 +15,7 @@ test('migraciones pendientes: pedidos, NFC y acabados conservan datos y permisos
       grant usage on schema auth to anon,authenticated; grant execute on function auth.uid() to anon,authenticated;`);
     await db.exec(readFileSync('supabase/migrations/202611190001_spoolio.sql', 'utf8'));
     await db.exec(readFileSync('supabase/aplicar-pendientes-20261209.sql', 'utf8'));
+    await db.exec(readFileSync('supabase/migrations/202612170001_retired_spools.sql', 'utf8'));
     await db.query('insert into auth.users values ($1)', [actor]);
     await db.query('insert into sp_inventories values ($1,$2)', [inventory, 'Spoolio']);
     await db.query('insert into sp_members values ($1,$2,$3)', [inventory, actor, 'Guillermo']);
@@ -32,6 +33,28 @@ test('migraciones pendientes: pedidos, NFC y acabados conservan datos y permisos
     const spool = created.spools[0];
     const unlinked = (await db.query<{ state: any }>('select sp_unlink_nfc($1,$2,$3,$4,null) as state', [inventory, spool.id, spool.version, '04AB0021'])).rows[0].state;
     expect(unlinked.spools[0].nfcUids).toEqual([]);
+    const command = async (value: object) => (await db.query<{ state: any }>('select sp_command($1,$2::jsonb,null) as state', [inventory, JSON.stringify(value)])).rows[0].state;
+    const retiredAction = async (action: string, version: number) => (await db.query<{ state: any }>('select sp_retired_spool($1,$2,$3,$4,null) as state', [inventory, spool.id, version, action])).rows[0].state;
+    await expect(retiredAction('deleteSpool', 2)).rejects.toThrow('retiradas');
+    await command({ type: 'linkNfc', id: spool.id, version: 2, uid: '04AB0021' });
+    await command({ type: 'retire', id: spool.id, version: 3, reason: 'agotada' });
+    await expect(retiredAction('restoreSpool', 3)).rejects.toThrow('cambiado');
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)", [secondId]);
+    await expect(retiredAction('deleteSpool', 4)).rejects.toThrow('acceso');
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)", [actor]);
+    const recovered = await retiredAction('restoreSpool', 4);
+    expect(recovered.spools[0]).toMatchObject({ id: spool.id, version: 5, nfcUids: ['04AB0021'], locationId: location });
+    expect(recovered.spools[0].retiredAt).toBeUndefined();
+    expect(recovered.events.some((event: any) => event.detail === 'Bobina recuperada y puesta en servicio.')).toBe(true);
+    await expect(retiredAction('deleteSpool', 4)).rejects.toThrow('cambiado');
+    await command({ type: 'retire', id: spool.id, version: 5, reason: 'agotada' });
+    const deleted = await retiredAction('deleteSpool', 6);
+    expect(deleted.spools).toEqual([]);
+    expect(deleted.events).toEqual([]);
+    expect(deleted.filaments).toHaveLength(2);
+    const reused = await command({ type: 'createSpool', filamentId: firstId, locationId: location, mounted: true, amount: '≤100 %', nfcUids: ['04AB0021'] });
+    expect(reused.spools[0].nfcUids).toEqual(['04AB0021']);
+
     expect((await db.query<{ data: any }>('select sp_work_read($1) as data', [inventory])).rows[0].data).toBeTruthy();
     const metalId = '40000000-0000-0000-0000-000000000003';
     const marbleId = '40000000-0000-0000-0000-000000000004';

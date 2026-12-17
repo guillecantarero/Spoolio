@@ -20,6 +20,8 @@ export type Command =
   | { type: 'createSpool'; nfcUids?: string[]; filamentId: string; locationId: string; mounted: boolean; amount: Amount }
   | { type: 'updateSpool'; filamentId?: string; id: string; version: number; locationId: string; mounted: boolean; amount: Amount }
   | { type: 'retire'; id: string; version: number; reason: 'agotada' | 'retirada manual' }
+  | { type: 'restoreSpool'; id: string; version: number }
+  | { type: 'deleteSpool'; id: string; version: number }
   | { type: 'rename'; name: string };
 
 export function emptyState(): State {
@@ -97,8 +99,20 @@ export function applyCommand(state: State, command: Command, actorId: string, no
   } else {
     const spool = next.spools.find(s => s.id === command.id);
     requireValue(spool, 'No se encuentra la bobina.');
-    requireValue(!spool.retiredAt, 'Esta bobina ya está retirada.');
     requireValue(spool.version === command.version, 'La bobina ha cambiado en otra ventana. Cierra la ficha y vuelve a abrirla.');
+    if (command.type === 'restoreSpool' || command.type === 'deleteSpool') {
+      requireValue(spool.retiredAt, 'Solo se pueden recuperar o eliminar bobinas retiradas.');
+      if (command.type === 'deleteSpool') {
+        next.spools = next.spools.filter(s => s.id !== spool.id);
+        next.events = next.events.filter(e => e.spoolId !== spool.id);
+      } else {
+        delete spool.retiredAt; delete spool.retiredBy; delete spool.reason;
+        spool.version++;
+        event(spool.id, 'edición', { detail: 'Bobina recuperada y puesta en servicio.' });
+      }
+      return next;
+    }
+    requireValue(!spool.retiredAt, 'Esta bobina ya está retirada.');
     if (command.type === 'linkNfc') {
       const uid = normalizeUid(command.uid);
       requireValue(!findSpoolByUid(next, uid), 'Esta etiqueta ya está asociada a una bobina, activa o retirada.');

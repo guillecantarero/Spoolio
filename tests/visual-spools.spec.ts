@@ -21,7 +21,7 @@ test('ocho variantes, vistas, edición, temas y limpieza de ejemplos', async ({ 
   const ids = await page.locator('.inventory-items svg [id]').evaluateAll(nodes => nodes.map(n => n.id));
   expect(new Set(ids).size).toBe(ids.length);
   await page.screenshot({ path: 'test-results/spools-grid-dark.png', fullPage: true });
-  await page.getByRole('button', { name: 'Vista lista', exact: true }).click();
+  await page.getByRole('button', { name: 'Cambiar a vista lista', exact: true }).click();
   await expect(page.locator('.inventory-list')).toBeVisible();
   const listArt = await page.locator('.inventory-list .card-art').first().boundingBox();
   const listIcon = await page.locator('.inventory-list .card-art .bobina-icon').first().boundingBox();
@@ -48,7 +48,7 @@ test('ocho variantes, vistas, edición, temas y limpieza de ejemplos', async ({ 
   await page.getByRole('button', { name: 'Configuración', exact: true }).click();
   await page.getByRole('button', { name: 'Cambiar a modo claro' }).click();
   await page.getByRole('button', { name: 'Mis bobinas', exact: true }).click();
-  await page.getByRole('button', { name: 'Vista cuadrícula', exact: true }).click();
+  await page.getByRole('button', { name: 'Cambiar a vista cuadrícula', exact: true }).click();
   await page.screenshot({ path: 'test-results/spools-grid-light.png', fullPage: true });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.screenshot({ path: 'test-results/spools-desktop.png', fullPage: true });

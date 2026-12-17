@@ -1,81 +1,36 @@
-# Supabase: despliegue de Spoolio
+# Operación de Supabase
 
-**Estado actual (9/12/2026):** sincronización, pedidos/lista de compra, retirada de NFC y acabados aplicados en el Supabase real mediante `supabase/aplicar-pendientes-20261209.sql`. `supabase/verificar-estado.sql` devolvió los siete indicadores `true`; no volver a ejecutar esas migraciones. Las instrucciones de aplicación inferiores describen la preparación histórica. Quedan pendientes las pruebas funcionales autenticadas y NFC en Android.
+Revisado: 17/12/2026. Para estructura consultar [BASE_DE_DATOS](BASE_DE_DATOS.md); para aplicación confirmada consultar [MIGRACIONES_PENDIENTES](MIGRACIONES_PENDIENTES.md). Esta guía no sustituye ese registro.
 
-## Actualización de sincronización para 1.0
+## Servicio y configuración
 
-`supabase/migrations/202611190002_sync.sql` se aplicó una sola vez después del esquema inicial. Es una migración adicional transaccional: conserva catálogo, bobinas, usuarios, UID e historial. Añade revisiones, triggers e índices y las RPC `sp_sync`, `sp_command_sync` y `sp_history`; las RPC antiguas siguen disponibles. `sp_apply_command` es interna y no tiene permiso directo para usuarios.
+Backend provisional acordado: Supabase PostgreSQL/Auth. No desplegar NUC ni cambiar infraestructura sin nueva decisión. `.env.example` define `VITE_DATA_MODE`, `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`. La configuración de cada PC está en `.env.local`, fuera de Git; no asumir que existe tras descargar código.
 
-Esta migración está validada en PostgreSQL embebido y aplicada al proyecto real. La app conserva el respaldo de las RPC antiguas solo ante función inexistente, nunca ante falta de permisos o un fallo de guardado. No volver a ejecutar el SQL de reemplazo del catálogo.
+Modo remoto: `VITE_DATA_MODE=supabase`, URL HTTPS del proyecto y clave pública publishable/anon. Nunca service_role, sb_secret ni contraseña SQL en cliente o repositorio. Reiniciar Vite después de cambiar entorno; un build incorpora las variables de ese equipo.
 
-Con la migración, el primer `sp_sync` obtiene membresía e inventario en una llamada. Las siguientes peticiones llevan las revisiones conocidas y reciben únicamente los conjuntos modificados. El historial se pide por bobina al abrir su ficha; se vuelve a consultar cuando cambia el inventario. La caché persistente es de lectura, caduca a los siete días y se limpia al cerrar sesión o al detectar acceso revocado. Más detalles en [Rendimiento 1.0](RENDIMIENTO_1_0.md).
+Auth conserva/renueva sesión y requiere membresía y ubicación personal. Crear cuenta no concede acceso. Configuración permite logout local y cambio de contraseña actual/nueva/confirmación. No hay alta pública en la app; la desactivación de registros en el panel sigue pendiente de confirmación, no deducirla de que falte un formulario de registro.
 
-Estado al 19/11/2026: usuario confirma esquema inicial y tres cuentas con membresía. Salud remota comprobada; operaciones autenticadas pendientes de validación. Estas instrucciones de creación son para instalaciones nuevas: no repetirlas en el proyecto existente.
+## Instalación existente frente a instalación nueva
 
-## Proyecto gratuito
+Las cuentas iniciales y membresías de Guillermo, Juan y Óscar se confirmaron en noviembre. No ejecutar bootstrap ni reemplazar catálogo en el proyecto existente. Aplicar solo cambios pendientes tras comprobar estado.
 
-1. Crear el proyecto en tu cuenta, preferiblemente región europea. Guardar la contraseña de PostgreSQL en tu gestor de contraseñas.
-2. Activar Data API y RLS por defecto; dejar desactivado el permiso automático de API para tablas nuevas. La migración concede permisos explícitos.
-3. Ejecutar `supabase/migrations/202611190001_spoolio.sql` en SQL Editor. Conservar este archivo en Git. No repetir una migración ya aplicada.
-4. En Authentication, desactivar nuevos registros públicos. Crear inicialmente la cuenta de Guillermo con correo y contraseña (confirmadas administrativamente para esta primera prueba). Para invitaciones y recuperación por correo configurar un SMTP propio; no dar por preparado el envío de emails del proyecto.
-5. Copiar `supabase/bootstrap.example.sql` a un archivo local fuera de Git, verificar el correo de la cuenta inicial y ejecutarlo en SQL Editor. No crea cuentas: autoriza la cuenta ya creada y crea su ubicación y Fablab. Los correos example.com fueron solo marcadores y no deben usarse para cuentas reales. El usuario confirmó que ya creó Juan y Óscar con sus correos definitivos y ejecutó sus altas de membresía y ubicación. No volver a crearlos ni ejecutar este bootstrap en el proyecto actual. Se revierte entero si falta alguna cuenta.
-6. Copiar `.env.example` a `.env.local`, poner `VITE_DATA_MODE=supabase`, URL del proyecto y clave **publishable** (o anon heredada). Nunca service_role, sb_secret ni contraseña SQL. Reiniciar Vite.
-7. `npm run dev`. Entrar con una cuenta; crear un filamento y una bobina; consultar desde otra cuenta, trasladar y retirar. Las consultas se refrescan cada 15 segundos cuando la pestaña está visible y no se está editando, y al volver a la ventana. NFC obtiene datos recientes antes de identificar.
-8. APK: requiere compilación con estas variables cuando el usuario la autorice. La APK 0.2.1 sigue siendo local.
+Para una instalación nueva: preparar Supabase/Auth, aplicar migraciones en orden respetando dependencias y crear miembros/ubicaciones con un procedimiento administrativo. La migración de marcas necesita el perfil Guillermo ya configurado; no ejecutar todos los SQL sobre una base vacía sin preparar esa dependencia. `supabase/bootstrap.example.sql` es una plantilla con marcadores, no datos reales ni un importador.
 
-## Integridad y permisos
+No importar automáticamente datos demo o del móvil. Acordar exportación/mapeo antes de migrar datos reales, preservando UID, historial y ubicaciones.
 
-Tablas separadas para inventarios, miembros, ubicaciones, catálogo, colores ordenados, unidades, UID e historial. RLS permite leer solo inventarios de los que eres miembro. Usuarios autenticados no pueden escribir tablas directamente; `sp_command` comprueba membresía, obtiene actor del JWT y guarda operación e historial en una transacción. No hay registro público en la app ni API de autoasignación de membresía.
+## Seguridad y consistencia
 
-Las bobinas usan versión optimista. El catálogo compara el perfil original con el actual antes de modificar/eliminar. No se escribe de forma optimista en la UI ni se encolan escrituras sin conexión. Se refresca después de guardar. UID único por inventario, incluidas unidades retiradas. Claves foráneas compuestas impiden mezclar datos de inventarios diferentes. El servidor fija las fechas.
+RLS permite lecturas a miembros; escritura por RPC transaccional, actor JWT y fecha de servidor. Versión esperada para unidades/pedidos/compras; perfil esperado para catálogo. No hay escrituras offline. Sincronización/caché detalladas en [ARQUITECTURA](ARQUITECTURA.md).
 
-La demo local se conserva separada. No se importan ejemplos ni datos del Pixel automáticamente. Exportar los datos antes de instalar una futura APK remota y acordar una importación explícita que mapee usuarios y ubicaciones preservando historial y UID.
+La salud `sp_health=ok` y el rechazo de lectura anónima fueron comprobados; no prueban login, configuración Auth actual ni todas las operaciones. Una prueba SQL local tampoco demuestra que se aplicara al servidor.
 
-## Monitor del otro mini PC
+## Copias y monitor
 
-Consulta solo `sp_health` (fila pública con estado `ok`), sin credenciales de usuario ni privilegios de escritura. No accede al inventario. Tres ejecuciones diarias, con retraso aleatorio de hasta 30 minutos, bastan para una comprobación modesta; no genera escrituras ni consultas aleatorias a datos reales. No se garantiza que esta actividad evite la pausa gratuita de Supabase.
+- Monitor en `scripts/monitor`: solo lee sp_health con clave pública. Tres horarios con retraso aleatorio, sin datos personales ni escrituras; no garantiza evitar pausas y no tiene notificación externa. Instalación en el mini PC no confirmada.
+- Consultar sus archivos de configuración antes de instalarlo; no convertir la existencia de scripts en un servicio desplegado.
+- No hay copia/restauración remota verificada registrada. Preparar copias por un canal administrativo seguro y comprobar restauración antes de considerarlas operativas. No almacenar credenciales en Git.
+- Exportación JSON local incluye inventario y work de demostración; no sustituye copia PostgreSQL/Auth y no hay importador automático.
 
-Requiere Node 22+. Prueba manual en Windows o Linux desde `scripts/monitor`, tras copiar `.env.example` a `.env` y completar URL y clave pública:
+## Validación operativa
 
-```sh
-node --env-file=.env check-health.mjs
-```
-
-Para Linux con systemd:
-
-```sh
-sudo mkdir -p /opt/spoolio-monitor
-sudo cp scripts/monitor/check-health.mjs /opt/spoolio-monitor/
-sudo cp scripts/monitor/.env.example /etc/spoolio-monitor.env
-sudo chmod 600 /etc/spoolio-monitor.env
-sudoedit /etc/spoolio-monitor.env
-sudo cp scripts/monitor/spoolio-monitor.service scripts/monitor/spoolio-monitor.timer /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl start spoolio-monitor.service
-sudo systemctl enable --now spoolio-monitor.timer
-sudo journalctl -u spoolio-monitor.service -n 20
-systemctl list-timers spoolio-monitor.timer
-```
-
-Comprobar que Node esté en `/usr/bin/node` o ajustar ExecStart. En Windows usar Programador de tareas con la misma ejecución de Node y tres horarios diarios. Salida 0 significa consulta correcta; otra salida indica fallo, visible en los registros. No hay notificaciones externas configuradas.
-
-## Copias y recuperación
-
-El monitor **no es una copia de seguridad**. Antes de cargar datos reales, configurar exportaciones de PostgreSQL desde una máquina de confianza (credenciales solo locales) y almacenamiento cifrado fuera del equipo; incluir datos de Auth y esquema, verificar una restauración en un proyecto de prueba y documentar la retención. El plan gratuito no incorpora las copias automáticas del plan de pago. La copia JSON local de la app no sustituye una copia completa del servidor.
-
-## Verificación
-
-`npm test` ejecuta la migración en PostgreSQL embebido (PGlite) con roles anon/authenticated y prueba RLS, escritura denegada, altas, traslado, retirada, UID duplicado, conflicto de versión y reversión de transacciones. Esto no valida el servicio Auth, red, API real ni NFC físico: requieren el proyecto desplegado y cuentas reales.
-
-Fuentes: https://supabase.com/docs/guides/database/postgres/row-level-security · https://supabase.com/docs/guides/database/functions · https://supabase.com/docs/guides/platform/free-project-pausing
-
-## Sesión y configuración actual
-
-URL recibida: https://pqumkpybdhzhyajuvdgg.supabase.co. Guardada en .env.local (ignorado por Git); clave pública recibida y guardada localmente; modo supabase activado en este PC. Comprobación remota: sp_health responde 200 con estado ok y la lectura anónima de sp_inventories se deniega (401/42501). Falta validar inicio de sesión y membresía con la cuenta real. Auth todavía anuncia disable_signup=false: desactivar registros públicos en el panel. La sesión remota se conserva automáticamente entre aperturas y se renueva mediante Supabase Auth. Configuración permite cerrarla. Se guardan tokens, no la contraseña; borrar los datos de la aplicación elimina la sesión local.
-
-
-
-
-- Cambio de contraseña disponible en Configuración para cuentas remotas: actual + nueva + confirmación, mediante Auth updateUser con current_password. No requiere migración SQL. Pendiente de próxima APK y prueba con cuenta real.
-
-Para el cambio de equipo, consultar [CONTINUAR_EN_CASA.md](CONTINUAR_EN_CASA.md). La importación del catálogo está preparada en [supabase/catalog](../supabase/catalog/README.md), cargada según confirmación del usuario el 19/11/2026. No repetir el SQL de reemplazo.
+Registrar fecha, entorno y resultado de login/persistencia, consulta entre miembros, escritura concurrente, rechazo sin membresía y errores de conexión. Usar cuentas/datos de prueba autorizados, sin borrar datos reales para probar. Registrar configuración Auth, monitor o copias solo tras verificarlos. Evidencia en [VALIDACION](VALIDACION.md), despliegues en el [registro de migraciones](MIGRACIONES_PENDIENTES.md).

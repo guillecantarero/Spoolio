@@ -16,10 +16,14 @@ test('navegación, indicador NFC y filtro en ambas vistas', async ({ page }) => 
   await expect(page.getByRole('img', { name: 'Sin etiqueta NFC', exact: true })).toHaveCount(29, { timeout: 15000 });
   for (const tab of ['Inventario', 'Mis bobinas']) {
     await page.getByRole('navigation').getByRole('button', { name: tab, exact: true }).click();
+    await page.getByRole('button', { name: 'Filtrar bobinas', exact: true }).click();
     await page.getByLabel('Filtrar por NFC', { exact: true }).selectOption('with');
+    await page.getByRole('button', { name: 'Ver resultados', exact: true }).click();
     await expect(page.locator('.spool-card')).toHaveCount(1);
     await expect(page.locator('.missing-nfc')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Filtrar bobinas', exact: true }).click();
     await page.getByLabel('Filtrar por NFC', { exact: true }).selectOption('without');
+    await page.getByRole('button', { name: 'Ver resultados', exact: true }).click();
     await expect(page.locator('.spool-card')).toHaveCount(tab === 'Inventario' ? 29 : 9);
   }
   await page.screenshot({ path: 'test-results/work-nfc-filter.png', fullPage: true });

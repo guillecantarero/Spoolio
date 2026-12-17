@@ -6,6 +6,9 @@ export type WorkState = { orders: WorkRecord<OrderData>[]; shopping: WorkRecord<
 export type WorkCommand = { kind: 'order'; id: string; version: number; data: OrderData } | { kind: 'shopping'; id: string; version: number; data: ShoppingData };
 export const emptyWork = (): WorkState => ({ orders: [], shopping: [] });
 export const money = (value: number) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(value);
+export const pendingCollection = (orders: WorkRecord<OrderData>[]) => orders
+  .filter(order => !['Entregado', 'Cancelado'].includes(order.data.status))
+  .reduce((cents, order) => cents + Math.round(order.data.quantity * order.data.unitPrice * 100), 0) / 100;
 export type CostInputs = { grams: number; perKg: number; hours: number; watts: number; perKwh: number; machineRate: number; laborHours: number; laborRate: number; extras: number; quantity: number };
 export const initialCost: CostInputs = { grams: 0, perKg: 0, hours: 0, watts: 0, perKwh: 0, machineRate: 0, laborHours: 0, laborRate: 0, extras: 0, quantity: 1 };
 export function calculateCost(input: CostInputs) {

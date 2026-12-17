@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Repository } from './repository';
 import { useWork } from './useWork';
-import { calculateCost, initialCost, money, orderStatuses, type CostInputs, type OrderData, type WorkRecord } from './work';
+import { calculateCost, initialCost, money, pendingCollection, orderStatuses, type CostInputs, type OrderData, type WorkRecord } from './work';
 import { SaveIcon } from './SaveIcon';
 import { WorkIcon } from './WorkIcons';
 
@@ -22,6 +22,7 @@ export function Orders({ repository, actor }: { repository: Repository; actor: s
   const records = (data?.orders ?? []).filter(o => (view === 'history' ? history(o) : !history(o)) && `${o.data.title} ${o.data.customer}`.toLocaleLowerCase().includes(query.toLocaleLowerCase())).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   function newOrder(value = blankOrder()) { setDraft({ id: crypto.randomUUID(), version: 0, data: value }); }
   return <section className="work-section">
+    <div className="pending-collection" role="status"><span>Pendiente de cobro<small>Pedidos en curso · sin completados ni cancelados</small></span><strong>{data ? money(pendingCollection(data.orders)) : '—'}</strong></div>
     <div className="work-tabs" role="group" aria-label="Vistas de pedidos"><button aria-pressed={view === 'active'} onClick={() => { setView('active'); setDraft(null); }}>En curso</button><button aria-pressed={view === 'history'} onClick={() => { setView('history'); setDraft(null); }}>Historial</button><button aria-pressed={view === 'calculator'} onClick={() => { setView('calculator'); setDraft(null); }}><WorkIcon kind="calculator"/>Calculadora</button></div>
     {error && <div role="alert" className="error">{error}<button type="button" disabled={busy} onClick={() => void refresh()}>Reintentar carga</button></div>}
     {!data && !error && <p role="status">Cargando pedidos…</p>}

@@ -1,5 +1,7 @@
 # Representación SVG y ejemplos locales
 
+Referencia de una etapa anterior. Para implementación y despliegue vigentes consultar [el índice actual](README.md) y [ESTADO_ACTUAL](ESTADO_ACTUAL.md). Los resultados históricos no validan por sí solos cambios posteriores.
+
 ## Diseño
 
 `src/BobinaIcono.tsx` adapta directamente el SVG aprobado, sin imágenes raster ni bibliotecas nuevas. Conserva la geometría y el orden de capas. Cada instancia genera sus propios identificadores con `useId`.

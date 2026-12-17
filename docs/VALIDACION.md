@@ -1,5 +1,7 @@
 # Registro de validación de Spoolio
 
+Registro de evidencias por fecha y entrega. Resumen vigente en [ESTADO_ACTUAL](ESTADO_ACTUAL.md); comandos de ejecución en [CONTINUAR_EN_CASA](CONTINUAR_EN_CASA.md). Las afirmaciones de versiones antiguas no certifican la rama actual.
+
 APK Spoolio 1.0.0 generada en artifacts/Spoolio-1.0.0.apk. Paquete com.guillecantarero.spoolio.connected, versionCode 5 y firma v2 verificados. Firma local en %USERPROFILE%\.android\debug.keystore. Pendiente de prueba física en el Pixel.
 
 ## Publicación 1.0.0 — 04/12/2026
@@ -167,3 +169,47 @@ Las comprobaciones de actor en el modelo local son validaciones funcionales, no 
 - Rama feature/formularios-flujo-nfc: build web correcto; 38 pruebas unitarias y los 16 recorridos existentes correctos. Tras añadir dos escenarios, los 6 recorridos de formularios/NFC pasan, incluido rechazo de UID repetido, segunda etiqueta conocida sin asociación automática y preview de uno/dos UID. Comprobación adicional del scrollbar por teclado correcta.
 - Capturas móviles a 390 px revisadas: dos acciones grandes, scrollbar visible, flecha de retorno y disquete de guardado a la derecha. Preview temporal solo en desarrollo local con ?nfcPreview=1, sin Supabase.
 - Sin generar APK ni probar hardware NFC. El servidor de preview usa puerto 5199; datos de demostración por origen del navegador.
+
+
+## Cambios web — 17/12/2026
+
+Recorridos de comprobación:
+1. En demo local, retirar una bobina y abrir Configuración → Unidades retiradas → su ficha. Ver la muestra debajo del ID. Recuperar: reaparece activa con la misma ubicación, cantidad y etiquetas; el historial conserva retirada y recuperación.
+2. Retirarla de nuevo. Eliminar bobina → Cancelar no altera datos. Confirmar eliminación borra unidad/historial y libera UID, conservando perfil/muestra. Recargar para comprobar persistencia.
+3. En Pedidos, crear pedidos en distintos estados. El total superior suma solo los que están en curso, sin cambiar al buscar. Completar/cancelar uno descuenta su importe.
+
+Ejecución web local: `npm.cmd ci`, luego `$env:VITE_DATA_MODE='local'; npm.cmd run dev`. Para E2E: fijar además `CI=1` y `SPOOLIO_TEST_PORT` libre. Pruebas reales de Supabase y Android/NFC pendientes; no se ha generado ni sincronizado APK. Migración remota pendiente en docs/MIGRACIONES_PENDIENTES.md.
+
+
+Resultados ejecutados el 17/12/2026:
+- `npm.cmd ci` completado y `npm.cmd run build` correcto. Vite mantiene el aviso de paquete JS superior a 500 kB.
+- 47/47 pruebas unitarias y SQL correctas (13 archivos), incluida recuperación, borrado, permisos, versión obsoleta y reutilización del UID. El comando normal encontró errores nativos de memoria WebAssembly; ejecución completa correcta con `npm.cmd exec --yes --package=node@22 -- node node_modules/vitest/vitest.mjs run src --maxWorkers=1 --execArgv=--liftoff-only --execArgv=--no-wasm-tier-up --reporter=verbose`.
+- E2E completo: 25/26 correctos con Edge, modo local, CI=1, puerto 5217, un worker y timeout 60000. Los dos recorridos nuevos de `tests/retired-spools.spec.ts` pasan (recuperación/eliminación/muestra y total de cobro). Capturas móviles revisadas.
+- Pendiente: `tests/scan-shelf.spec.ts` → «Benchy sustituye a estantes y respeta movimiento reducido»: timeout primero en `page.goto`, y en repetición aislada (puerto 5218) esperando estabilidad al pulsar Escanear. El otro escenario de ese archivo pasa. No se modificó el código ni la prueba de Benchy en esta tarea.
+- Sin ejecución de la migración en Supabase real ni validación autenticada de estas acciones. Sin pruebas NFC físicas ni APK.
+
+
+## Reorganización documental — 17/12/2026
+
+Se contrastaron tablas, funciones, triggers e índices explícitos de BASE_DE_DATOS con las siete migraciones versionadas, y rutas/enlaces de los documentos vigentes. Sin cambios de lógica de aplicación ni ejecución de SQL remoto en esta reorganización. Las pruebas funcionales siguen siendo las del apartado de cambios web del 17/12; no se repitieron builds/E2E por cambios de documentación.
+
+
+## Filtros combinables — 17/12/2026
+
+- Implementados FIL-01 y nueva prioridad de ubicación en ORD-01. No hay migración SQL ni cambios Android.
+- Build final correcto (aviso habitual de paquete JS >500 kB).
+- 50/50 pruebas unitarias/SQL correctas en 14 archivos con Node 22 y opciones WebAssembly del apartado anterior. Incluyen filtros positivos/negativos combinados, ausencia de variante/NFC, muestra, formato y agrupación por ubicación.
+- E2E completo (Edge, local, CI=1, puerto 5221, un worker, 60000 ms): 25/27 correctos. Catálogo falló por elemento desconectado durante cambios de desarrollo; repetición sin cambios en puerto 5222 correcta. Filtros falló al localizar un label envolvente con igualdad exacta; se corrigió la prueba para usar rol combobox/nombre accesible. Recorrido nuevo completo correcto en puerto 5223. Por tanto los 27 escenarios tienen resultado correcto, repartido entre la ejecución general y las repeticiones.
+- Benchy pasa en esta ejecución; el timeout anterior queda como antecedente. No valida hardware NFC.
+- Capturas móviles 390×844 en claro/oscuro revisadas. Ajustados texto de formato y contraste de botones. Build final y repetición del recorrido completo de filtros correctos (puerto 5224); capturas finales revisadas.
+- No se ejecutó SQL remoto, no se generó APK y no se hizo commit/push.
+
+
+## Entrega 1.2.0 / Android 9 — 17/12/2026
+
+- Botón único de cuadrícula/lista comprobado en el recorrido existente `visual-spools`, incluida persistencia tras recarga; capturas móviles y escritorio revisadas.
+- Batería final E2E: **27/27 correctos**, Edge, VITE_DATA_MODE=local, CI=1, puerto 5225, un worker, timeout 60000. Unitarias/SQL: 50/50 de esta misma tarea (14 archivos); no se cambió lógica de dominio después.
+- `scripts/android-debug.ps1` con JDK 21 y modo Supabase: build web, sync y assembleDebug correctos. Assets/configuración Supabase presentes en el APK. Avisos de tamaño JS, flatDir/SDK y API Java obsoleta sin fallo de build.
+- APK `artifacts/Spoolio-1.2.0.apk`, paquete `com.guillecantarero.spoolio.connected`, versión 1.2.0, versionCode 9 y firma v2 verificados mediante aapt/apksigner.
+- SHA256 APK: `1D03002A2B70E9CFAF3F32ACCCE4CF54D355D43E43D2F9F7B0C1B27374433AB7`.
+- Certificado SHA256: `8b9776cfadeab11780235d8b6a3ff69df1b47107f07c7add31b500f2bcbceb0b`. Clave debug existente, sin regenerarla. Comparación con instalación actual y prueba física/NFC pendientes. No se ha ejecutado SQL remoto.

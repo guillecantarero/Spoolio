@@ -1,0 +1,57 @@
+import { expect, test } from '@playwright/test';
+import { applyCommand } from '../src/domain';
+import { demoState } from '../src/demo';
+
+test('ficha con muestra, recuperación y eliminación confirmada de bobinas retiradas', async ({ page }) => {
+  let state = applyCommand(demoState(), { type: 'createSpool', filamentId: 'demo-forest', locationId: 'me', mounted: true, amount: '<25 %', nfcUids: ['04AB0021'] }, 'me');
+  state = applyCommand(state, { type: 'retire', id: state.spools[0].id, version: 1, reason: 'agotada' }, 'me');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(data => { if (!localStorage.getItem('spoolio.demo.v1')) localStorage.setItem('spoolio.demo.v1', JSON.stringify(data)); }, { ...state, visualDemoInitialized: true });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Entrar como Mi perfil' }).click();
+  await page.getByRole('button', { name: 'Configuración', exact: true }).click();
+  await page.locator('.history-row').click();
+  await expect(page.getByRole('img', { name: 'Muestra hecha', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Recuperar bobina', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Editar bobina', exact: true })).toBeVisible();
+  await expect(page.locator('.timeline')).toContainText('Bobina recuperada');
+  await expect(page.locator('.registered-nfc-list')).toContainText('04AB0021');
+  await page.screenshot({ path: 'test-results/recovered-spool.png', fullPage: true });
+  await page.getByRole('button', { name: 'Retirar bobina', exact: true }).click();
+  await page.getByRole('button', { name: 'Confirmar retirada' }).click();
+  await page.getByRole('button', { name: 'Retirar sin añadir' }).click();
+  await page.locator('.history-row').click();
+  await page.getByRole('button', { name: 'Eliminar bobina', exact: true }).click();
+  await page.getByRole('button', { name: 'Cancelar eliminación' }).click();
+  await expect(page.locator('.registered-nfc-list')).toContainText('04AB0021');
+  await page.getByRole('button', { name: 'Eliminar bobina', exact: true }).click();
+  await page.screenshot({ path: 'test-results/delete-spool-confirmation.png', fullPage: true });
+  await page.getByRole('button', { name: 'Eliminar definitivamente', exact: true }).click();
+  await expect(page.locator('.history-row')).toHaveCount(0);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('spoolio.demo.v1')!));
+  expect(saved.spools).toEqual([]);
+  expect(saved.events).toEqual([]);
+  expect(saved.filaments).toHaveLength(state.filaments.length);
+  await page.reload();
+  await page.getByRole('button', { name: 'Entrar como Mi perfil' }).click();
+  await expect(page.locator('.spool-card')).toHaveCount(0);
+});
+
+test('total pendiente arriba, independiente de búsqueda y de historial', async ({ page }) => {
+  const orders = ['Pendiente', 'En producción', 'Listo', 'Entregado', 'Cancelado'].map((status, i) => ({ id: `order-${i}`, version: 1, createdAt: '2026-12-17T10:00:00Z', updatedAt: '2026-12-17T10:00:00Z', updatedBy: 'me', data: { title: `Pedido ${i}`, customer: 'Ana', quantity: 2, unitPrice: 10, cost: 0, dueDate: '', notes: '', status } }));
+  await page.addInitScript(orders => localStorage.setItem('spoolio.demo.work.v1', JSON.stringify({ orders, shopping: [] })), orders);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Entrar como Mi perfil' }).click();
+  await page.getByRole('navigation').getByRole('button', { name: 'Pedidos', exact: true }).click();
+  await expect(page.locator('.pending-collection')).toContainText('60,00');
+  expect((await page.locator('.pending-collection').boundingBox())!.y).toBeLessThan(400);
+  await page.getByPlaceholder('Buscar pedido o cliente…').fill('Pedido 0');
+  await expect(page.locator('.work-record')).toHaveCount(1);
+  await expect(page.locator('.pending-collection')).toContainText('60,00');
+  await page.locator('.work-record').click();
+  await page.getByLabel('Estado del pedido', { exact: true }).selectOption('Entregado');
+  await page.getByRole('button', { name: 'Guardar pedido' }).click();
+  await expect(page.locator('.pending-collection')).toContainText('40,00');
+  await page.screenshot({ path: 'test-results/pending-collection.png', fullPage: true });
+});

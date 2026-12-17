@@ -1,73 +1,32 @@
-# Prueba Android y NFC
+# Android y NFC
 
-Entrega actual: **0.2.0**, código de versión **3**.
+Revisado: 17/12/2026. Entrega 1.2.0 / versionCode 9 generada y verificada el 17/12/2026, autorizada por el usuario. Código Android: `android/app/build.gradle`, `capacitor.config.ts` y `android/app/src/main/java/com/guillecantarero/spoolio/SpoolioNfcPlugin.java`.
 
-## Alcance
+## Identidad y compilación
 
-APK de prueba local: selecciona un perfil demo; no hay autenticación real ni
-sincronización. Los datos viven en el almacenamiento de esta instalación Android,
-separado del navegador del PC. No desinstales ni borres datos para actualizar si
-quieres conservarlos. Una actualización debe usar el mismo identificador y firma.
+Paquete conectado `com.guillecantarero.spoolio.connected`, con firma independiente de la antigua app local 0.2.1. Puede convivir con ella. Para actualizar Connect debe conservarse su certificado; no desinstalar para sortear errores de firma. La identidad Java/namespace no tiene por qué coincidir con applicationId.
 
-Se lee únicamente `Tag.getId()` con Android Reader Mode y `FLAG_READER_SKIP_NDEF_CHECK`.
-No se escribe la etiqueta, no se descifra y no se lee su memoria. Marca, material y
-color se eligen en el catálogo: no se extraen automáticamente de Bambu.
+La APK actual está en `artifacts/Spoolio-1.2.0.apk` en el equipo que la generó; no viaja mediante pull. Firma v2 verificada con la clave debug existente de este PC; no se ha comparado con el certificado instalado en el teléfono. La 1.1.2 no incluye los cambios del 17/12. El usuario autorizó la 1.2.0 con esos cambios y el botón único de vista; posteriores APK requieren nueva petición.
 
-## Instalación sin USB
+Cuando se autorice: Node 22+, JDK 21, SDK plataforma 36, herramientas Gradle/SDK y firma existente; preparar `.env.local` para el modo correcto. `scripts/android-debug.ps1` hace build web, sync y assembleDebug y copia a `artifacts/Spoolio-debug.apk`. Versionar juntos versión npm y Android, incrementar versionCode. Ver [VERSIONES](VERSIONES.md). Orientación vertical declarada en Android.
 
-1. Pasa `Spoolio-debug.apk` al Pixel por el medio que prefieras (Drive, transferencia local, etc.).
-2. Abre el archivo en el móvil y permite instalar aplicaciones desde esa fuente si Android lo solicita.
-3. Abre Spoolio y selecciona tu perfil. Activa NFC en los ajustes del Pixel.
+## Lectura y flujo actual
 
-Es una compilación debug para pruebas personales, no una versión de distribución.
+`SpoolioNfcPlugin.java` usa Reader Mode y `Tag.getId()`, sin leer memoria ni escribir/descifrar etiquetas. UID normalizado en mayúsculas sin separadores; no inferir material, marca o color de NFC. La lectura no autentica ni cambia ubicación.
 
-## Recorrido de prueba física
+- Botón central inicia lectura con app abierta. Salir cancela internamente; durante búsqueda no se muestran botones de cancelar. Reintento tras error, NFC apagado o timeout.
+- UID conocido: refrescar datos y abrir ficha, activa o retirada. Recuperación/borrado no se ejecuta por escanear.
+- UID desconocido: leer otra etiqueta o añadir unidad con la primera. Repetir UID se rechaza; si la segunda es conocida se abre esa ficha, sin asociación automática.
+- Alta permite cero/una/varias etiquetas. Alta de catálogo se hace desde Catálogo, no desde selector de filamento de la bobina.
+- Desde ficha activa añadir o quitar etiquetas. Quitar libera UID y registra edición. Retirar conserva UID; eliminación definitiva confirmada lo libera.
+- No se implementa apertura automática al acercar etiqueta con la app cerrada.
 
-1. Pulsa el botón central (la lectura empieza automáticamente) y acerca un lateral de la bobina a la zona NFC del Pixel.
-2. Si es nueva, pulsa **Crear bobina con esta etiqueta**. Selecciona el filamento, ubicación,
-   formato y cantidad. Puedes crear un perfil si no existe; se conserva el UID leído.
-3. Pulsa el botón de circuito NFC con + (**Leer segunda etiqueta**) y acerca el otro lateral. Si falla, continúa sin ella.
-   También puedes hacer un alta manual desde la bobina con + de Inventario/Mis bobinas, con cero etiquetas y añadirlas después desde la ficha.
-4. Guarda. Vuelve a **Escanear**: cualquiera de las etiquetas asociadas debe abrir la ficha.
-5. Cierra y abre la app y vuelve a escanear para comprobar persistencia.
-6. Prueba una etiqueta desconocida de una bobina ya registrada: elige **Asociar a una bobina existente**.
-   No crees otra unidad para la segunda etiqueta.
-7. Comprueba NFC desactivado, cancelar lectura y no detectar una etiqueta durante 30 segundos.
-8. Retira una unidad de prueba y escanea: debe mostrar su ficha retirada y conservar sus etiquetas.
+Componentes: `src/nfc.ts`, `src/NfcRadar.tsx`, `src/NfcScanButton.tsx`; estado real en `src/deviceInfo.ts`/`src/DeviceSettings.tsx`; animación en `src/BenchyAnimation.tsx`. Benchy flota o queda encallado según estado NFC real. El navegador no lee NFC Android.
 
-La lectura requiere la app abierta y pulsar Escanear. No se implementa apertura
-automática en segundo plano. Una lectura no cambia ubicación ni otros datos.
+Excepción temporal de desarrollo: `?nfcPreview=1` habilita simulación explícita solo en desarrollo web local, sin Supabase ni lector nativo. No es lectura física ni está disponible en builds de producción. Revisar su retirada al aprobar el diseño; no añadir botones de simulación al flujo normal.
 
-## Compilar desde otro equipo
+## Verificación física pendiente
 
-Requisitos: Node.js 22+, JDK 21 y Android SDK (plataforma 36 y build-tools 35.0.0; Gradle lo instala si falta).
-Android Studio puede instalar y gestionar el SDK. Configura `JAVA_HOME` y el SDK en
-`android/local.properties` (archivo local excluido de Git).
+Instalar APK autorizada conservando paquete/firma; iniciar sesión; comprobar alta con dos UID y sin UID, duplicados, ficha por ambas etiquetas, traslado explícito, retirada, estado apagado y reintento; cerrar/abrir para comprobar sesión/datos. Recuperación y borrado están incluidos en 1.2.0 y requieren la RPC aplicada.
 
-```powershell
-npm ci
-npm run android:sync
-cd android
-.\gradlew.bat :app:assembleDebug --max-workers=1 --no-daemon --no-watch-fs
-```
-
-Resultado: `android/app/build/outputs/apk/debug/app-debug.apk`.
-`npm run android:open` abre el proyecto en Android Studio si está instalado.
-
-En Windows, `powershell -File scripts/android-debug.ps1` prepara, compila y copia la APK a `artifacts/Spoolio-debug.apk`, deteniéndose si falla algún paso.
-
-Las herramientas portátiles de este PC están en `.android-tools/`, excluidas de Git.
-La firma debug se conserva localmente; no subas claves al repositorio. Para generar
-actualizaciones instalables desde otro PC será necesario reutilizar esa firma de
-forma privada o configurar una firma de pruebas estable.
-
-## Verificación y límites
-
-Las pruebas de dominio verifican UID, duplicados, vínculo posterior, versión e historial.
-`tests/nfc-flow.spec.ts` sustituye el lector **solo en las pruebas** para comprobar alta,
-dos etiquetas, ficha y persistencia. No demuestra que el hardware NFC funcione.
-El usuario confirmó que la lectura NFC funciona en el Pixel el 17/11/2026. Los casos adicionales de cancelación, incidencias y retirada deben verificarse según el recorrido anterior.
-
-Referencias: [Capacitor Android](https://capacitorjs.com/docs/android),
-[complementos Android](https://capacitorjs.com/docs/plugins/android),
-[Android NfcAdapter](https://developer.android.com/reference/android/nfc/NfcAdapter).
+NFC funcionó en el Pixel el 17/11/2026 en una versión anterior. Eso no valida las entregas posteriores. Las pruebas web sustituyen el puente y no prueban Java/radio NFC. Cualquier cambio en el plugin Java necesita compilación Android y prueba física, con autorización de APK. Resultados y timeout web de Benchy en [VALIDACION](VALIDACION.md).

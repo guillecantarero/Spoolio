@@ -1,6 +1,6 @@
 # Marcas compartidas
 
-La migración [202612090003_brands.sql](../supabase/migrations/202612090003_brands.sql) aún debe ejecutarse **una vez** en el SQL Editor del proyecto Supabase. Se aplica después de las migraciones ya ejecutadas. No repitas el bloque `aplicar-pendientes-20261209.sql`.
+Revisado: 17/12/2026. La aplicación real de [202612090003_brands.sql](../supabase/migrations/202612090003_brands.sql) sigue sin confirmar en el [registro de migraciones](MIGRACIONES_PENDIENTES.md), que mantiene el estado vigente. Comprobar primero si ya existe; ejecutar una sola vez únicamente si falta. No repetir el bloque `aplicar-pendientes-20261209.sql`.
 
 Antes de aplicarla, comprueba el perfil que tendrá permiso para añadir marcas:
 
