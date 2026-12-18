@@ -212,4 +212,10 @@ Se contrastaron tablas, funciones, triggers e índices explícitos de BASE_DE_DA
 - `scripts/android-debug.ps1` con JDK 21 y modo Supabase: build web, sync y assembleDebug correctos. Assets/configuración Supabase presentes en el APK. Avisos de tamaño JS, flatDir/SDK y API Java obsoleta sin fallo de build.
 - APK `artifacts/Spoolio-1.2.0.apk`, paquete `com.guillecantarero.spoolio.connected`, versión 1.2.0, versionCode 9 y firma v2 verificados mediante aapt/apksigner.
 - SHA256 APK: `1D03002A2B70E9CFAF3F32ACCCE4CF54D355D43E43D2F9F7B0C1B27374433AB7`.
-- Certificado SHA256: `8b9776cfadeab11780235d8b6a3ff69df1b47107f07c7add31b500f2bcbceb0b`. Clave debug existente, sin regenerarla. Comparación con instalación actual y prueba física/NFC pendientes. No se ha ejecutado SQL remoto.
+- Certificado SHA256: `8b9776cfadeab11780235d8b6a3ff69df1b47107f07c7add31b500f2bcbceb0b`. Clave debug existente, sin regenerarla. No se ha ejecutado SQL remoto.
+
+## Actualización Android — 18/12/2026
+
+- El usuario informa de que el teléfono con 1.1.2 rechaza la actualización: «aplicación no instalada»; no llegó a probar 1.2.0.
+- `apksigner verify --print-certs` verificó la 1.1.2 aportada y la 1.2.0: certificados SHA-256 respectivamente `66eb05ea2a5815669ae0dc6aef2a1a5a66ebff57147fdcca5c53eb51364d0060` y `8b9776cfadeab11780235d8b6a3ff69df1b47107f07c7add31b500f2bcbceb0b`. Son incompatibles para actualizar; no se ha comprobado directamente el certificado instalado.
+- Pendientes: localizar clave original, generar y verificar 1.2.0 firmada con ella y probar actualización y NFC físico. No desinstalar ni borrar datos.

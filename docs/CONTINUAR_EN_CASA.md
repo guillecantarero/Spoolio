@@ -53,6 +53,8 @@ La primera vez descarga Node en caché npm, sin cambiar el Node del sistema ni d
 
 ## Antes de cambiar de PC o de agente
 
+Para continuar la actualización 1.2.0 rechazada por Android, consultar primero [Android y NFC](ANDROID_NFC.md): la APK 1.2.0 generada y la 1.1.2 aportada tienen firmas distintas. Recuperar y verificar la clave original en casa; no desinstalar ni borrar datos. La APK y la clave no viajan por Git. Trabajar en `feature/recuperar-bobinas-cobros`; comprobar el estado remoto y seguir el flujo de PR a develop y main antes de atribuir una entrega o etiqueta.
+
 - Actualizar los documentos de las áreas cambiadas, ESTADO_ACTUAL, decisiones y VALIDACION. Si hubo SQL, registrar aplicación real por separado.
 - Revisar diff y estado; publicar código y documentación juntos en la rama de tarea cuando corresponda al trabajo autorizado. Informar rama, último commit compartido y pendientes; no afirmar «sincronizado» sin comprobarlo.
 - En el otro PC descargar esa misma rama y volver a revisar este índice. No trabajar simultáneamente sobre la misma rama sin coordinarlo.

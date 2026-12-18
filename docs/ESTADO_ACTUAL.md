@@ -4,13 +4,13 @@ Revisado: 17/12/2026. Describe el código de esta línea de trabajo y la última
 
 | Área | Estado |
 | --- | --- |
-| Última entrega registrada | 1.2.0, etiqueta de entrega `v1.2.0`; Android `versionCode 9`, paquete `com.guillecantarero.spoolio.connected`. |
+| Entrega preparada | 1.2.0, Android `versionCode 9`, paquete `com.guillecantarero.spoolio.connected`. Publicación en main y etiqueta `v1.2.0` no confirmadas. |
 | Desarrollo posterior | Rama de tarea `feature/recuperar-bobinas-cobros`, basada en develop. Recuperación/borrado de retiradas, muestra en ficha, pendiente de cobro y filtros combinables implementados en web. Incluidos en la APK 1.2.0 autorizada en esta tarea. |
 | Versiones del código | package.json/package-lock.json y Android actualizados a 1.2.0/9. |
 | Base de datos | Esquema inicial y migraciones de sincronización, pedidos, NFC y acabados confirmados. Aplicación de marcas y recuperación/borrado no confirmada; consultar [registro](MIGRACIONES_PENDIENTES.md). |
 | Catálogo real | Carga de 270 perfiles confirmada el 19/11/2026; 17 pendientes documentados. Es un dato de aquella carga, no un recuento en vivo. No repetir reemplazo destructivo. |
 | Validación de cambios web | Build correcto; 50/50 pruebas unitarias/SQL. 27/27 E2E correctos en la ejecución final. Build Android y firma APK verificados; capturas cuadrícula/lista y temas revisadas. [Detalles](VALIDACION.md). |
-| Remoto y teléfono | Validación autenticada de las nuevas operaciones pendiente; prueba física de esta evolución pendiente. NFC confirmado solo en una versión anterior. |
+| Remoto y teléfono | La actualización desde 1.1.2 falló; ambas APK tienen certificados distintos. Recuperar la firma original antes de volver a instalar. Validación autenticada y prueba física pendientes. |
 
 ## Funciones vigentes
 
@@ -29,7 +29,7 @@ Implementados controles compactos, ventana de filtros combinables y orden por ub
 
 1. Confirmar aplicación real de las migraciones de marcas y de bobinas retiradas; actualizar el registro con evidencia. Preguntar por el SQL no constituye confirmación de ejecución.
 2. Validar nuevas operaciones con cuentas reales antes de una entrega plenamente validada. Benchy pasa en la ejecución web más reciente; esto no valida NFC físico.
-3. Instalar y probar APK 1.2.0 en el teléfono, incluida compatibilidad de firma con la instalación existente; no desinstalar ante un error de firma.
+3. En casa, localizar la clave original de 1.1.2 y preparar la actualización con la firma correcta según [Android y NFC](ANDROID_NFC.md); no desinstalar ni borrar datos.
 4. Borrado automático a los 30 días: propuesta del usuario, aún sin decisión cerrada; no existe job ni trigger de purga.
 5. Autorizada la APK 1.2.0 en esta tarea. Cualquier APK posterior requiere petición explícita.
 
